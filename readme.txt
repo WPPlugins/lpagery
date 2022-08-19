@@ -1,15 +1,15 @@
 ﻿=== Bulk Landing Page Generator for WordPress - LPagery ===
-Contributors: niklaslindemann, jonaslindemann
-Tags: landing page, bulk generate, bulk, seo, local
+Contributors: niklaslindemann, jonaslindemann, freemius
+Tags: landing page, page generator, bulk page, seo, local
 Requires at least: 5.0.2
 Tested up to: 6.0.1
 Requires PHP: 5.6
-Stable tag: 1.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 
-Generate landing pages in bulk. Automatically generate pages for cities in your area or use your own custom data.
+Generate landing pages in bulk. Fast and easy to use.
 
 
 == Description ==
@@ -22,22 +22,22 @@ Boost your SEA campaigns and local SEO with local specific landing pages that fi
 
 
 Tested and works with: 
-*WPBakery
-*Elementor
-*Divi
-*BeaverBuilder
-*SeedProd
-*Flatsome
-*Astra
-*OceanWP
-*Themify
-*Brizy
-*Visual Composer
-*Live Composer
-*Classic Editor WP
-*SiteOrigin Page Builder
-*Yoast SEO Plugin
-*RankMath SEO
+* WPBakery
+* Elementor
+* Divi
+* BeaverBuilder
+* SeedProd
+* Flatsome
+* Astra
+* OceanWP
+* Themify
+* Brizy
+* Visual Composer
+* Live Composer
+* Classic Editor WP
+* SiteOrigin Page Builder
+* Yoast SEO Plugin
+* RankMath SEO
 
 
 
@@ -54,16 +54,16 @@ Tested and works with:
 = Pro Features =
 LPagery Pro offers the tools necessary for the full automatization for the creation of your landing pages.
 
-*Radius Feature (unlimited)
-*Custom URI Editor
-*CSV Upload
-*Google Sheet Sync
-*Assign Category to Pages
-*Assign Parent to Pages
-*Select Page Status
-*Dynamic Content (Spintax)
-*Custom Post Types
-*Priority E-Mail Support
+* Radius Feature (unlimited)
+* Custom URI Editor
+* CSV Upload
+* Google Sheet Sync
+* Assign Category to Pages
+* Assign Parent to Pages
+* Select Page Status
+* Dynamic Content (Spintax)
+* Custom Post Types
+* Priority E-Mail Support
 
 
 
@@ -88,7 +88,41 @@ You can also install this plugin manually:
 
 
 == FAQ ==
+= Can I use LPagery with my theme or page builder? =
+We developed LPagery to be usable with every WordPress theme and most popular page builders. If you encounter issues with your theme or page builder, please contact us and we will figure out a solution!
 
+We are constantly testing LPagery with the most popular WordPress page builders and themes to ensure full compability: 
+
+* WPBakery
+* Elementor
+* Divi
+* BeaverBuilder
+* SeedProd
+* Flatsome
+* Astra
+* OceanWP
+* Themify
+* Brizy
+* Visual Composer
+* Live Composer
+* Classic Editor WP
+* SiteOrigin Page Builder
+
+= What exactly does LPagery do? =
+LPagery lets you create WordPress pages in bulk with custom data from your CSV Files. You simply need to create a template page with your placeholders. 
+
+= Is LPagery compatible with my SEO plugin? =
+Yes! LPagery works with the most popular SEO Plugins on the market like Yoast SEO and RankMath SEO and lets you customize the meta data of your generated pages.
+
+= Do I need local landing pages? =
+If you own a business with your customers in a local area (e.g. Stores, Handyman, Moving Company, Events etc.) you can profit of landing pages that are fitted to your customers search and increase your SEO presence.
+
+= Do I need to be a WordPress expert to use LPagery? =
+Absolutly not! We designed LPagery to be easy to use. And if you encoutner any issues feel free to contact us and we will help you with your problem! 
 
 == Changelog ==
 == Screenshots ==
+
+1. LPagery Dashboard
+2. LPagery Confirm Pop Up
+3. LPagery Example

@@ -51,6 +51,9 @@ class LPagerySettingsController
     public static function lpagery_get_spintax_enabled()
     {
         $settings = unserialize( get_user_option( 'lpagery_settings', get_current_user_id() ) );
+        if ( $settings == null ) {
+            return filter_var( self::lpagery_get_default_settings()['spintax'], FILTER_VALIDATE_BOOLEAN );
+        }
         return filter_var( $settings['spintax'], FILTER_VALIDATE_BOOLEAN );
     }
     

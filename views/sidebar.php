@@ -1,6 +1,6 @@
 <div class="lpagery-sidebar">
 
-    <a target="_blank" href="https://lpagery.io/documentation/" class="sidebar-block" id="docs-link">
+    <a target="_blank" href="https://www.youtube.com/watch?v=yvfAxmKavzk" class="sidebar-block" id="docs-link">
         <h6><i class="fa-solid fa-file-circle-question"></i> Want to know how it works?</h6>
         <p>Get started by watching our step-by-step tutorial on how to use LPagery.</p>
     </a>

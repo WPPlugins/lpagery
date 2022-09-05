@@ -3,7 +3,6 @@
 wp_enqueue_script( 'lpagery_tomtom', plugins_url( '../assets/js/external/lpagery_tomtom.js', __FILE__ ) );
 wp_enqueue_script( 'lpagery_tomtom-searchbox', plugins_url( '../assets/js/external/lpagery_tomtom-searchbox.js', __FILE__ ) );
 wp_enqueue_style( 'lpagery_tomtom-searchbox_css', plugins_url( '../assets/css/external/lpagery_tomtom-searchbox.css', __FILE__ ) );
-wp_enqueue_script( 'lpagery_jquery', plugins_url( '../assets/js/external/lpagery_jquery.js', __FILE__ ) );
 wp_enqueue_script( 'jsintro', plugins_url( '../assets/js/external/lpagery_jsintro.js', __FILE__ ) );
 wp_enqueue_script( 'select2', plugins_url( '../assets/js/external/lpagery_select2.js', __FILE__ ) );
 wp_enqueue_script( 'jquery_validate', plugins_url( '../assets/js/external/lpagery_jquery_validate.js', __FILE__ ) );

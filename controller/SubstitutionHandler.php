@@ -11,6 +11,16 @@ class LPagerySubstitutionHandler
             $content = self::lpagery_substituteArray( $keys, $values, (array) $content );
         } else {
             $content = str_ireplace( $keys, $values, $content );
+            if ( lpagery_fs()->can_use_premium_code__premium_only() && lpagery_fs()->is_plan( "extended" ) ) {
+                if ( LPagerySettingsController::lpagery_get_spintax_enabled() !== false ) {
+                    
+                    if ( strpos( $content, '|' ) !== false ) {
+                        $spintax = new LPagerySpintax();
+                        $content = $spintax->lpagery_process( $content );
+                    }
+                
+                }
+            }
         }
         
         return $content;

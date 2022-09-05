@@ -1,14 +1,14 @@
 <div class="Main" data-title="Settings">
     <div id="settings_container">
 
-        <div license="standard" class="license-needed">
+        <div license="extended" class="license-needed">
 
             <div id="spintax-setting-section" class="settings-area">
 
                 <label class="select-label settings-element">Spintax
                     <div class="tooltip">?
                         <span class="tooltiptext">Check to enable spintax processing For more on this check out our tutorial on spintax: <a
-                                    href="">Click here</a></span>
+                                    href="https://lpagery.io/docs/create-unique-content-using-the-spintax-function/">Click here</a></span>
                     </div>
                 </label>
 

@@ -36,7 +36,7 @@ wp_register_script(
     'lpagery_modal_js',
     plugin_dir_url( __FILE__ ) . '../assets/js/lpagery_modal.js',
     array( 'jquery', 'jsgrid_js' ),
-    null,
+    '1.0.3',
     false
 );
 wp_enqueue_script( 'lpagery_modal_js' );

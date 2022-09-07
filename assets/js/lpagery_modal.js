@@ -28,8 +28,8 @@ jQuery(function ($) {
 
         let filtered_element = {};
         for (const [key, value] of Object.entries(element)) {
-            let filtered_key = String(key).replace(/(\r\n|\n|\r)/gm,"");
-            let filtered_value = String(value).replace(/(\r\n|\n|\r)/gm,"");
+            let filtered_key = String(key).replace(/(\r\n|\n|\r)/gm, "");
+            let filtered_value = String(value).replace(/(\r\n|\n|\r)/gm, "");
             filtered_element[filtered_key] = filtered_value;
         }
         let jsonString = JSON.stringify(filtered_element);
@@ -68,11 +68,15 @@ jQuery(function ($) {
                     return;
                 }
 
-                let parsed = JSON.parse(response);
+                let parsed = JSON.parse(response)
                 if (!parsed.success) {
+                    console.error(parsed.message)
+                    console.error(parsed.trace)
                     $('#pagestatus').html("An error occurred. Please check the console for details. Report to info@lpagery.io")
                     $.toggleRotating($('#accept'), false);
+                    canceled = true;
                 }
+
                 createPage(data, ++index);
             }
         })

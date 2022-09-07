@@ -64,7 +64,11 @@ function lpagery_generate_posts()
             $status
         );
     } catch ( Exception $exception ) {
-        wp_send_json_error( new WP_Error( "lpagery_ERROR", $exception->getMessage(), $exception->getTraceAsString() ) );
+        print_r( json_encode( array(
+            "success" => false,
+            "message" => $exception->getMessage(),
+            "trace"   => $exception->getTraceAsString(),
+        ) ) );
         wp_die();
     }
     print_r( json_encode( array(

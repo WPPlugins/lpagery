@@ -14,10 +14,6 @@ class LPageryDao {
 	public static function lpagery_search_posts( $term, $types ) {
 		global $wpdb;
 		$term      = '%' . $term . '%';
-		$types     = array_map( function ( $v ) {
-			global $wpdb;
-			return  $wpdb->prepare( $v );
-		}, $types );
 
 		$prepare_in = self::_prepare_in( $types );
 		$prepare = $wpdb->prepare(

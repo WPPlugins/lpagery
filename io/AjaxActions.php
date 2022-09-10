@@ -113,7 +113,7 @@ function lpagery_get_pages()
     $user_option = unserialize( get_user_option( 'lpagery_settings', get_current_user_id() ) );
     $custom_post_types = (array) $user_option['custom_post_types'];
     array_push( $custom_post_types, "page" );
-    $posts = LPageryDao::lpagery_search_posts( sanitize_text_field( $_GET['term'] ), $custom_post_types );
+    $posts = LPageryDao::lpagery_search_posts( ( isset( $_GET['term'] ) ? sanitize_text_field( $_GET['term'] ) : "" ), $custom_post_types );
     print_r( json_encode( array_map( "lpagery_map_page", $posts ) ) );
     wp_die();
 }

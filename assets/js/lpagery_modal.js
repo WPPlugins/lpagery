@@ -44,10 +44,16 @@ jQuery(function ($) {
             "status": $('#post_status').val(),
             "_ajax_nonce": lpagery_ajax_object_modal.nonce
         };
+
         jQuery.ajax({
             "method": "post",
             "url": lpagery_ajax_object_modal.ajax_url,
             "data": ajaxData,
+            "error" : function (response) {
+                console.error(response)
+                console.error(response.responseText)
+                onError();
+            },
             "success": function (response) {
                 $('#pagestatus').html("Generated <b>" + index + "</b> of <b>" + data.length + "</b> Pages")
                 if (index === (data.length - 1)) {
@@ -68,14 +74,19 @@ jQuery(function ($) {
                     return;
                 }
 
-                let parsed = JSON.parse(response)
-                if (!parsed.success) {
-                    console.error(parsed.message)
-                    console.error(parsed.trace)
-                    $('#pagestatus').html("An error occurred. Please check the console for details. Report to info@lpagery.io")
-                    $.toggleRotating($('#accept'), false);
-                    canceled = true;
+                try {
+                    let parsed = JSON.parse(response)
+                    if (!parsed.success) {
+                        console.error(parsed.message)
+                        console.error(parsed.trace)
+                        onError();
+                    }
+                } catch (e) {
+                    console.error(e)
+                    console.error(response)
+                    onError();
                 }
+
 
                 createPage(data, ++index);
             }
@@ -191,6 +202,12 @@ jQuery(function ($) {
             }).start();
             localStorage.setItem('lpagery_modal_intro_showed', true);
         }
+    }
+
+    function onError() {
+        $('#pagestatus').html("An error occurred. Please check the console for details. Report to info@lpagery.io")
+        $.toggleRotating($('#accept'), false);
+        canceled = true;
     }
 
 

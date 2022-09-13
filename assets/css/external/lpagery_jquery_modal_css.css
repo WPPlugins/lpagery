@@ -76,7 +76,7 @@
     height: 20px
 }
 
-.modal-spinner>div {
+.modal-spinner > div {
     border-radius: 100px;
     background-color: #fff;
     height: 20px;
@@ -103,9 +103,7 @@
 }
 
 @-webkit-keyframes sk-stretchdelay {
-    0%,
-    40%,
-    100% {
+    0%, 40%, 100% {
         -webkit-transform: scaleY(0.5)
     }
     20% {
@@ -114,9 +112,7 @@
 }
 
 @keyframes sk-stretchdelay {
-    0%,
-    40%,
-    100% {
+    0%, 40%, 100% {
         transform: scaleY(0.5);
         -webkit-transform: scaleY(0.5)
     }

@@ -85,7 +85,7 @@ function lpagery_save_settings()
     $settings = LPageryUtils::sanitize_object( $_POST['settings'] );
     $spintax_enabled = rest_sanitize_boolean( $settings['spintax'] );
     $custom_post_types = $settings['custom_post_types'];
-    $custom_post_types = array_map( 'sanitize_text_field', $custom_post_types );
+    $custom_post_types = ( isset( $custom_post_types ) ? array_map( 'sanitize_text_field', $custom_post_types ) : array() );
     LPagerySettingsController::lpagery_save_settings( $spintax_enabled, $custom_post_types );
     wp_die();
 }

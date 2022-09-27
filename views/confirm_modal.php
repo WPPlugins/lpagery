@@ -21,7 +21,15 @@
 		</button>
 		</div>
 		<span id="pagestatus">test</span>
-	</div>
+        <div id="error-area" hidden>
+            <span id="error-text">An error occurred. Report error below to info@lpagery.io</span>
+            <br>
+            <br>
+            <span id="error-content"></span>
+        </div>
+
+
+    </div>
 	<div class="check-center">
 		<div class="success-checkmark ">
 			<div class="check-icon">
@@ -37,4 +45,3 @@
 		<a href="" id="close-modal">Close</a>
 	</div>
 </div>
-

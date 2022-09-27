@@ -63,11 +63,10 @@ function lpagery_generate_posts()
             $slug,
             $status
         );
-    } catch ( Exception $exception ) {
+    } catch ( Throwable $exception ) {
         print_r( json_encode( array(
-            "success" => false,
-            "message" => $exception->getMessage(),
-            "trace"   => $exception->getTraceAsString(),
+            "success"   => false,
+            "exception" => $exception->__toString(),
         ) ) );
         wp_die();
     }

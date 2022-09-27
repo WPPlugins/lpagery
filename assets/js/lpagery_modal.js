@@ -52,7 +52,7 @@ jQuery(function ($) {
             "error" : function (response) {
                 console.error(response)
                 console.error(response.responseText)
-                onError();
+                onError(response.responseText);
             },
             "success": function (response) {
                 $('#pagestatus').html("Generated <b>" + index + "</b> of <b>" + data.length + "</b> Pages")
@@ -77,14 +77,13 @@ jQuery(function ($) {
                 try {
                     let parsed = JSON.parse(response)
                     if (!parsed.success) {
-                        console.error(parsed.message)
-                        console.error(parsed.trace)
-                        onError();
+                        console.error(parsed.exception)
+                        onError(parsed.exception);
                     }
                 } catch (e) {
                     console.error(e)
                     console.error(response)
-                    onError();
+                    onError(e, response);
                 }
 
 
@@ -99,6 +98,7 @@ jQuery(function ($) {
     function uploadFinished() {
         finished = true;
         $('#pagestatus').hide()
+        $('#error-area').hide();
         $.toggleRotating($('#accept'), false);
         jQuery('#fadeout').fadeTo(700, 0.2);
         $(".check-center").hide();
@@ -140,6 +140,7 @@ jQuery(function ($) {
     $.showModal = function showModal(headersFields, data) {
         jQuery('#fadeout').css({pointerEvents: ""})
 
+        $('#error-area').hide();
         $('#pagestatus').html('');
         $('#pagestatus').show()
 
@@ -204,10 +205,16 @@ jQuery(function ($) {
         }
     }
 
-    function onError() {
-        $('#pagestatus').html("An error occurred. Please check the console for details. Report to info@lpagery.io")
+    function onError(...errors) {
+        $('#pagestatus').hide();
+        $('#error-area').show();
         $.toggleRotating($('#accept'), false);
         canceled = true;
+        console.log(errors)
+        let errorsString = errors.map(s => '\n' + s).toString();
+        $('#error-content').html(errorsString)
+
+
     }
 
 

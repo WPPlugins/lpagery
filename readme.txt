@@ -4,7 +4,7 @@ Tags: landing page, page generator, bulk page, seo, local
 Requires at least: 5.0.2
 Tested up to: 6.0.2
 Requires PHP: 7.2
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -122,12 +122,15 @@ Absolutly not! We designed LPagery to be easy to use. And if you encoutner any i
 
 == Changelog ==
 
+= 1.0.7 - 2022-10-03 =
+* Feat: Add freemius support for trial version
+
 = 1.0.6 - 2022-09-27 =
 * Fix: In case of an error, show the details to simplify error reporting
 
 = 1.0.5 - 2022-09-13 =
 * Fix: CSS in the modal grid (edit buttons)
-* Fix: saving the settings with empty categories works now
+* Fix: saving the settings with empty custom post types works now
 
 == Screenshots ==
 

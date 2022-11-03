@@ -9,7 +9,7 @@
                     <div class="tooltip">?
                         <span class="tooltiptext">Check to enable spintax processing For more on this check out our tutorial on spintax: <a
                                     href="https://lpagery.io/docs/create-unique-content-using-the-spintax-function/">Click here</a>
-                        Spintax does not work properly with some page builders. Disable this feature if the generated pages are not looking as expected
+                        If the pages are not looking as expected, try to disable this feature and contact info@lpagery.io
                         </span>
                     </div>
                 </label>

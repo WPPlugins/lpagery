@@ -4,6 +4,13 @@ class LPagerySubstitutionHandler
 {
     public static function lpagery_substitute( $keys, $values, $content )
     {
+        $json = false;
+        
+        if ( self::is_json( $content ) ) {
+            $json = true;
+            $content = json_decode( $content, true );
+        }
+        
         
         if ( is_object( $content ) ) {
             $content = (object) self::lpagery_substituteArray( $keys, $values, (array) $content );
@@ -23,7 +30,15 @@ class LPagerySubstitutionHandler
             }
         }
         
+        if ( $json ) {
+            return json_encode( $content );
+        }
         return $content;
+    }
+    
+    private static function is_json( $content ) : bool
+    {
+        return is_string( $content ) && is_array( json_decode( $content, true ) );
     }
     
     public static function lpagery_substituteArray( $keys, $values, $array )

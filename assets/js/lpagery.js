@@ -175,9 +175,14 @@ jQuery(function ($) {
             try {
                 var csvContent = e.target.result;
 
+                let delimiters = guessDelimiters(csvContent);
+                if (delimiters.length > 1) {
+                    console.log("invalid csv")
+                }
+                var delimiter = delimiters[0];
                 var lines = csvContent.split('\n');
                 var headers = lines[0];
-                let headersFields = $.getHeaders(headers.split(","));
+                let headersFields = $.getHeaders(headers.split(delimiter));
 
                 var data = [];
                 for (var i = 1; i < lines.length; i++) {
@@ -185,7 +190,7 @@ jQuery(function ($) {
                     if (line === '') {
                         continue
                     }
-                    var currentValues = line.split(",");
+                    var currentValues = line.split(delimiter);
 
                     var currentData = {};
                     for (let j = 0; j < headersFields.length; j++) {
@@ -208,8 +213,8 @@ jQuery(function ($) {
             var workbook = XLSX.read(fileContent);
             let jsonSheet = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
 
-            var firstElement = jsonSheet[0];
-            let headersFields = $.getHeaders(Object.keys(firstElement));
+            var headers = getHeaders(workbook.Sheets[workbook.SheetNames[0]]);
+            let headersFields = $.getHeaders(headers);
             $.showModal(headersFields, jsonSheet);
         }
     }
@@ -336,4 +341,105 @@ jQuery(function ($) {
             }
         }
     });
+
+    function guessDelimiters (text) {
+        let possibleDelimiters =  [',', ';', '\t', '|'];
+        return possibleDelimiters.filter(weedOut);
+
+        function weedOut (delimiter) {
+            var cache = -1;
+            return text.split('\n').every(checkLength);
+
+            function checkLength (line) {
+                if (!line) {
+                    return true;
+                }
+
+                var length = line.split(delimiter).length;
+                if (cache < 0) {
+                    cache = length;
+                }
+                return cache === length && length > 1;
+            }
+        }
+    }
+    function getHeaders(sheet){
+        var header=0, offset = 1;
+        var hdr=[];
+        var o = {};
+        if (sheet == null || sheet["!ref"] == null) return [];
+        var range = o.range !== undefined ? o.range : sheet["!ref"];
+        var r;
+        if (o.header === 1) header = 1;
+        else if (o.header === "A") header = 2;
+        else if (Array.isArray(o.header)) header = 3;
+        switch (typeof range) {
+            case 'string':
+                r = safe_decode_range(range);
+                break;
+            case 'number':
+                r = safe_decode_range(sheet["!ref"]);
+                r.s.r = range;
+                break;
+            default:
+                r = range;
+        }
+        if (header > 0) offset = 0;
+        var rr = XLSX.utils.encode_row(r.s.r);
+        var cols = new Array(r.e.c - r.s.c + 1);
+        for (var C = r.s.c; C <= r.e.c; ++C) {
+            cols[C] = XLSX.utils.encode_col(C);
+            var val = sheet[cols[C] + rr];
+            switch (header) {
+                case 1:
+                    hdr.push(C);
+                    break;
+                case 2:
+                    hdr.push(cols[C]);
+                    break;
+                case 3:
+                    hdr.push(o.header[C - r.s.c]);
+                    break;
+                default:
+                    if (val === undefined) continue;
+                    hdr.push(XLSX.utils.format_cell(val));
+            }
+        }
+        return hdr;
+    }
+
+
+
+    function safe_decode_range(range) {
+        var o = {s:{c:0,r:0},e:{c:0,r:0}};
+        var idx = 0, i = 0, cc = 0;
+        var len = range.length;
+        for(idx = 0; i < len; ++i) {
+            if((cc=range.charCodeAt(i)-64) < 1 || cc > 26) break;
+            idx = 26*idx + cc;
+        }
+        o.s.c = --idx;
+
+        for(idx = 0; i < len; ++i) {
+            if((cc=range.charCodeAt(i)-48) < 0 || cc > 9) break;
+            idx = 10*idx + cc;
+        }
+        o.s.r = --idx;
+
+        if(i === len || range.charCodeAt(++i) === 58) { o.e.c=o.s.c; o.e.r=o.s.r; return o; }
+
+        for(idx = 0; i != len; ++i) {
+            if((cc=range.charCodeAt(i)-64) < 1 || cc > 26) break;
+            idx = 26*idx + cc;
+        }
+        o.e.c = --idx;
+
+        for(idx = 0; i != len; ++i) {
+            if((cc=range.charCodeAt(i)-48) < 0 || cc > 9) break;
+            idx = 10*idx + cc;
+        }
+        o.e.r = --idx;
+        return o;
+    }
 });
+

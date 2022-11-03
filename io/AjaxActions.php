@@ -36,13 +36,22 @@ function lpagery_generate_posts()
     check_ajax_referer( 'lpagery_ajax' );
     try {
         $data = $_POST['data'];
-        $data = str_replace( "\\", "", $data );
-        $json_decode = json_decode( $data, true );
-        $json_decode = array_map( 'sanitize_text_field', $json_decode );
         $templatePath = (int) $_POST['templatePath'];
-        if ( empty($templatePath) || empty($data) ) {
-            return false;
+        if ( empty($templatePath) ) {
+            throw new Exception( "TEMPLATE PATH EMPTY" );
         }
+        if ( empty($data) ) {
+            throw new Exception( "DATA EMPTY" );
+        }
+        $data = str_replace( "\\", "", $data );
+        if ( empty($data) ) {
+            throw new Exception( "DATA EMPTY" );
+        }
+        $json_decode = json_decode( $data, true );
+        if ( !is_array( $json_decode ) ) {
+            throw new Exception( "INVALID DATA " || $data );
+        }
+        $json_decode = array_map( 'sanitize_text_field', $json_decode );
         $page = get_post( $templatePath );
         $categories = array();
         $status = 'publish';

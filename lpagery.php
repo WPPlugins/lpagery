@@ -4,7 +4,7 @@
 Plugin Name: LPagery
 Plugin URI: https://lpagery.io/
 Description: Generate hundreds or even thousands of landingpages for local businesses, services etc.
-Version: 1.0.8
+Version: 1.0.9
 Author: LPagery
 License: GPLv2 or later
 */

@@ -24,12 +24,23 @@ jQuery(function ($) {
             return false;
         }
 
+        var fields = $("#page_generation_grid").jsGrid("option", "fields");
+
         let element = data[index];
 
+        fields.forEach(field => {
+            console.log(field.name);
+            if(!element[field.name]) {
+                element[field.name] = ""
+            }
+        })
+        console.log(element)
         let filtered_element = {};
+
         for (const [key, value] of Object.entries(element)) {
             let filtered_key = String(key).replace(/(\r\n|\n|\r)/gm, "");
             let filtered_value = String(value).replace(/(\r\n|\n|\r)/gm, "");
+            filtered_value = encodeURI(filtered_value);
             filtered_element[filtered_key] = filtered_value;
         }
         let jsonString = JSON.stringify(filtered_element);
@@ -55,6 +66,19 @@ jQuery(function ($) {
                 onError(response.responseText);
             },
             "success": function (response) {
+                try {
+                    let parsed = JSON.parse(response)
+                    if (!parsed.success) {
+                        console.error(parsed.exception)
+                        onError(parsed.exception);
+                    }
+                } catch (e) {
+                    console.error(e)
+                    console.error(response)
+                    onError(e, response);
+                    return;
+                }
+
                 $('#pagestatus').html("Generated <b>" + index + "</b> of <b>" + data.length + "</b> Pages")
                 if (index === (data.length - 1)) {
                     uploadFinished()
@@ -73,19 +97,6 @@ jQuery(function ($) {
                     });
                     return;
                 }
-
-                try {
-                    let parsed = JSON.parse(response)
-                    if (!parsed.success) {
-                        console.error(parsed.exception)
-                        onError(parsed.exception);
-                    }
-                } catch (e) {
-                    console.error(e)
-                    console.error(response)
-                    onError(e, response);
-                }
-
 
                 createPage(data, ++index);
             }

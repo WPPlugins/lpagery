@@ -1,10 +1,10 @@
-﻿=== Bulk Landing Page Generator for WordPress - LPagery ===
+﻿=== Bulk Landing Page Creator for WordPress - LPagery ===
 Contributors: niklaslindemann, jonaslindemann, freemius
 Tags: landing page, page generator, bulk page, seo, local
 Requires at least: 5.0.2
 Tested up to: 6.0.3
 Requires PHP: 7.2
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -121,6 +121,10 @@ If you own a business with your customers in a local area (e.g. Stores, Handyman
 Absolutly not! We designed LPagery to be easy to use. And if you encoutner any issues feel free to contact us and we will help you with your problem! 
 
 == Changelog ==
+
+= 1.1.0 - 2022-11-04 =
+* Fix: escaping quotes in json content
+* Fix: uri-encode payload when sending to backend
 
 = 1.0.9 - 2022-11-03 =
 * Feat: auto detect csv delimiter

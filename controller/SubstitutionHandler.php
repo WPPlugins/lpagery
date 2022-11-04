@@ -31,7 +31,7 @@ class LPagerySubstitutionHandler
         }
         
         if ( $json ) {
-            return json_encode( $content );
+            return json_encode( $content, JSON_HEX_QUOT );
         }
         return $content;
     }

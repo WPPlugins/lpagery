@@ -43,6 +43,7 @@ function lpagery_generate_posts()
         if ( empty($data) ) {
             throw new Exception( "DATA EMPTY" );
         }
+        $data = urldecode( $data );
         $data = str_replace( "\\", "", $data );
         if ( empty($data) ) {
             throw new Exception( "DATA EMPTY" );

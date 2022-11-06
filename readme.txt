@@ -2,9 +2,9 @@
 Contributors: niklaslindemann, jonaslindemann, freemius
 Tags: landing page, page generator, bulk page, seo, local
 Requires at least: 5.0.2
-Tested up to: 6.0.3
+Tested up to: 6.1
 Requires PHP: 7.2
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -122,7 +122,13 @@ Absolutly not! We designed LPagery to be easy to use. And if you encoutner any i
 
 == Changelog ==
 
-= 1.1.0 - 2022-11-04 =
+= 1.0.11 - 2022-11-06 =
+* Fix: escape newlines when having json content
+* Fix: uri-decode each json element separately
+* Fix: only replace if value is type string
+
+
+= 1.0.10 - 2022-11-04 =
 * Fix: escaping quotes in json content
 * Fix: uri-encode payload when sending to backend
 

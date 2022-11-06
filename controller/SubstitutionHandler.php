@@ -8,6 +8,7 @@ class LPagerySubstitutionHandler
         
         if ( self::is_json( $content ) ) {
             $json = true;
+            $content = str_replace( "\\n", "\\\\n", $content );
             $content = json_decode( $content, true );
         }
         
@@ -17,21 +18,25 @@ class LPagerySubstitutionHandler
         } elseif ( is_array( $content ) ) {
             $content = self::lpagery_substituteArray( $keys, $values, (array) $content );
         } else {
-            $content = str_ireplace( $keys, $values, $content );
-            if ( lpagery_fs()->can_use_premium_code__premium_only() && lpagery_fs()->is_plan( "extended" ) ) {
-                if ( LPagerySettingsController::lpagery_get_spintax_enabled() !== false ) {
+            
+            if ( is_string( $content ) ) {
+                $content = str_ireplace( $keys, $values, $content );
+                if ( lpagery_fs()->can_use_premium_code__premium_only() && lpagery_fs()->is_plan( "extended" ) ) {
+                    if ( LPagerySettingsController::lpagery_get_spintax_enabled() !== false ) {
+                        
+                        if ( strpos( $content, '|' ) !== false ) {
+                            $spintax = new LPagerySpintax();
+                            $content = $spintax->lpagery_process( $content );
+                        }
                     
-                    if ( strpos( $content, '|' ) !== false ) {
-                        $spintax = new LPagerySpintax();
-                        $content = $spintax->lpagery_process( $content );
                     }
-                
                 }
             }
+        
         }
         
         if ( $json ) {
-            return json_encode( $content, JSON_HEX_QUOT );
+            return json_encode( $content, JSON_HEX_QUOT | JSON_NUMERIC_CHECK );
         }
         return $content;
     }

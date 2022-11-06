@@ -43,15 +43,15 @@ function lpagery_generate_posts()
         if ( empty($data) ) {
             throw new Exception( "DATA EMPTY" );
         }
-        $data = urldecode( $data );
-        $data = str_replace( "\\", "", $data );
+        $data = stripslashes( $data );
         if ( empty($data) ) {
             throw new Exception( "DATA EMPTY" );
         }
         $json_decode = json_decode( $data, true );
         if ( !is_array( $json_decode ) ) {
-            throw new Exception( "INVALID DATA " || $data );
+            throw new Exception( "INVALID DATA " . $data );
         }
+        $json_decode = array_map( 'urldecode', $json_decode );
         $json_decode = array_map( 'sanitize_text_field', $json_decode );
         $page = get_post( $templatePath );
         $categories = array();

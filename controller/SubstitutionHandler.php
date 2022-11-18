@@ -8,7 +8,7 @@ class LPagerySubstitutionHandler
         
         if ( self::is_json( $content ) ) {
             $json = true;
-            $content = str_replace( "\\n", "\\\\n", $content );
+            $content = self::fix_newlines( $content );
             $content = json_decode( $content, true );
         }
         
@@ -21,12 +21,18 @@ class LPagerySubstitutionHandler
             
             if ( is_string( $content ) ) {
                 $content = str_ireplace( $keys, $values, $content );
-                if ( lpagery_fs()->can_use_premium_code__premium_only() && lpagery_fs()->is_plan( "extended" ) ) {
-                    if ( LPagerySettingsController::lpagery_get_spintax_enabled() !== false ) {
+                $content = self::handle_spintax( $content );
+                if ( self::is_HTML( $content ) ) {
+                    foreach ( $keys as $index => $key ) {
+                        $replaced_key = str_replace( array( "{", "}" ), "", $key );
+                        if ( empty($replaced_key) ) {
+                            continue;
+                        }
                         
-                        if ( strpos( $content, '|' ) !== false ) {
-                            $spintax = new LPagerySpintax();
-                            $content = $spintax->lpagery_process( $content );
+                        if ( str_contains( $content, $replaced_key ) ) {
+                            $pattern = "/{(.*" . $replaced_key . ".*)\\}/";
+                            $replacement = $values[$index];
+                            $content = preg_replace( $pattern, $replacement, $content );
                         }
                     
                     }
@@ -36,9 +42,20 @@ class LPagerySubstitutionHandler
         }
         
         if ( $json ) {
-            return json_encode( $content, JSON_HEX_QUOT | JSON_NUMERIC_CHECK );
+            return json_encode( $content, JSON_HEX_QUOT );
         }
         return $content;
+    }
+    
+    private static function is_HTML( $string )
+    {
+        
+        if ( $string != strip_tags( $string ) ) {
+            return true;
+        } else {
+            return false;
+        }
+    
     }
     
     private static function is_json( $content ) : bool
@@ -52,6 +69,29 @@ class LPagerySubstitutionHandler
             $value = self::lpagery_substitute( $keys, $values, $value );
         } );
         return $array;
+    }
+    
+    /**
+     * @param $content
+     *
+     * @return array|mixed|string|string[]|null
+     */
+    private static function handle_spintax( $content )
+    {
+        return $content;
+    }
+    
+    /**
+     * @param $content
+     *
+     * @return array|mixed|string|string[]
+     */
+    private static function fix_newlines( $content )
+    {
+        if ( str_contains( $content, "\\n" ) && !str_contains( $content, "\\r\\n" ) && !str_contains( $content, "\\\\n" ) ) {
+            $content = str_replace( "\\n", "\\\\n", $content );
+        }
+        return $content;
     }
 
 }

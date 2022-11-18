@@ -1,10 +1,10 @@
 ﻿=== Bulk Landing Page Creator for WordPress - LPagery ===
-Contributors: niklaslindemann, jonaslindemann, freemius
+Contributors: niklaslindemann, jonaslindemann
 Tags: landing page, page generator, bulk page, seo, local
 Requires at least: 5.0.2
-Tested up to: 6.1
+Tested up to: 6.1.1
 Requires PHP: 7.2
-Stable tag: 1.0.11
+Stable tag: 1.0.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -122,11 +122,16 @@ Absolutly not! We designed LPagery to be easy to use. And if you encoutner any i
 
 == Changelog ==
 
+= 1.0.12 - 2022-11-18 =
+* Feat: add type posts to search
+* Fix: json_encode without numeric checks
+* Fix: replace placeholders with HTML-Elements inside (for example when pasted formatted from a Google sheet)
+* Fix: only escape newlines when unescaped newlines are found inside the content
+
 = 1.0.11 - 2022-11-06 =
 * Fix: escape newlines when having json content
 * Fix: uri-decode each json element separately
 * Fix: only replace if value is type string
-
 
 = 1.0.10 - 2022-11-04 =
 * Fix: escaping quotes in json content

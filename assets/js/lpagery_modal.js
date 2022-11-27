@@ -71,6 +71,7 @@ jQuery(function ($) {
                     if (!parsed.success) {
                         console.error(parsed.exception)
                         onError(parsed.exception);
+                        return;
                     }
                 } catch (e) {
                     console.error(e)

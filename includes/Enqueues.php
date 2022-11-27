@@ -35,13 +35,12 @@ wp_register_script(
     'lpagery_modal_js',
     plugin_dir_url( __FILE__ ) . '../assets/js/lpagery_modal.js',
     array( 'jquery', 'jsgrid_js' ),
-    '1.0.10',
+    '1.0.13',
     false
 );
 wp_enqueue_script( 'lpagery_modal_js' );
 wp_localize_script( 'lpagery_modal_js', 'lpagery_ajax_object_modal', array(
     'is_free_plan' => lpagery_fs()->is_free_plan(),
-    'license_id'   => base64_encode( lpagery_fs()->_get_license()->secret_key ),
     'ajax_url'     => admin_url( 'admin-ajax.php' ),
     'nonce'        => wp_create_nonce( "lpagery_ajax" ),
 ) );

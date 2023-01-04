@@ -14,16 +14,18 @@ jQuery(function ($) {
 
     }, "Please fill out at least {0} of these fields.");
 
+    var isHeadlessChrome = window.navigator.userAgent.includes("HeadlessChrome");
     //Intro Free Version
     var lpageryIntroShowed = localStorage.getItem('lpagery_intro_showed_free');
-    if (!lpageryIntroShowed && window.location.href.includes("lpagery") && lpagery_ajax_object_root.is_free_plan) {
+    if (!isHeadlessChrome && !lpageryIntroShowed && window.location.href.includes("lpagery") && lpagery_ajax_object_root.is_free_plan && $('#dashboard_container').length) {
+        let image_url = lpagery_ajax_object_root.plugin_dir + "/../assets/img/LP_Logo_horizontal_2022_RZ.png";
         introJs().setOptions({
             disableInteraction: true,
             showProgress: true,
             showBullets: false,
 
             steps: [{
-                title: 'Welcome to <br>LPagery',
+                title: 'Welcome to <br><img src="' + image_url + '" width="160px" height="auto" style="padding-top:10px;">',
                 intro: 'Let us give you a quick tour around so you can start using LPagery!'
             },
                 {
@@ -62,7 +64,7 @@ jQuery(function ($) {
                 {
                     element: document.querySelector('#pro-link'),
                     title: 'Go Pro!',
-                    intro: 'If you want to have full control over the generated pages and use all features, check out our Pro plans:  <a href="https://lpagery.io/pricing/">Go Pro!</a>',
+                    intro: 'If you want to have full control over the created pages and use all features, check out our Pro plans:  <a href="https://lpagery.io/pricing/">Go Pro!</a>',
                     position: 'bottom',
 
                 },
@@ -164,7 +166,7 @@ jQuery(function ($) {
     function handleError(e) {
         console.log(e);
         $.modal.close();
-        $.toggleRotating($('#next'), false)
+        $.lpageryToggleRotating($('#next'), false)
         $('#error_span').show();
     }
 
@@ -182,7 +184,7 @@ jQuery(function ($) {
                 var delimiter = delimiters[0];
                 var lines = csvContent.split('\n');
                 var headers = lines[0];
-                let headersFields = $.getHeaders(headers.split(delimiter));
+                let headersFields = $.lpageryGetHeaders(headers.split(delimiter));
 
                 var data = [];
                 for (var i = 1; i < lines.length; i++) {
@@ -198,7 +200,7 @@ jQuery(function ($) {
                     }
                     data.push(currentData)
                 }
-                $.showModal(headersFields, data);
+                $.lpageryShowModal(headersFields, data);
             } catch (e) {
                 handleError(e);
             }
@@ -214,8 +216,8 @@ jQuery(function ($) {
             let jsonSheet = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
 
             var headers = getHeaders(workbook.Sheets[workbook.SheetNames[0]]);
-            let headersFields = $.getHeaders(headers);
-            $.showModal(headersFields, jsonSheet);
+            let headersFields = $.lpageryGetHeaders(headers);
+            $.lpageryShowModal(headersFields, jsonSheet);
         }
     }
 
@@ -226,7 +228,6 @@ jQuery(function ($) {
             let lpageryForm = $('#lpageryform');
             let valid = lpageryForm.validate({
                 errorPlacement: function (error, element) {
-                    console.log(error)
                     if (element.attr("name") == "template_path")
                         error.insertAfter("#template_error");
 
@@ -257,7 +258,7 @@ jQuery(function ($) {
             if (!valid) {
                 return
             }
-            $.toggleRotating($('#next'), true)
+            $.lpageryToggleRotating($('#next'), true)
 
 
             let mode = $("input[name$='modeRadio']:checked").val()
@@ -311,6 +312,7 @@ jQuery(function ($) {
 
     if (lpagery_ajax_object_root.is_permalink_structure_disabled) {
         $('#slug_disabled').show();
+        $('#slug_preview').hide();
     }
 
     $('.tabs > a').on("click", function (e) {
@@ -440,6 +442,11 @@ jQuery(function ($) {
         }
         o.e.r = --idx;
         return o;
+    }
+    if(lpagery_ajax_object_root.is_free_plan) {
+        $('.license-needed').find($('.select2-selection__arrow')).remove()
+    } else {
+        $('.img-pro').remove();
     }
 });
 

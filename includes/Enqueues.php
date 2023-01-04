@@ -16,12 +16,17 @@ wp_enqueue_style( "js_grid_css", plugins_url( '../assets/css/external/lpagery_js
 wp_enqueue_style( "js_grid_theme_css", plugins_url( '../assets/css/external/lpagery_js_grid_theme_css.css', __FILE__ ) );
 wp_enqueue_script( "jsgrid_js", plugins_url( '../assets/js/external/lpagery_jsgrid_js.js', __FILE__ ) );
 wp_enqueue_script( "xlsx_js", plugins_url( '../assets/js/external/lpagery_xlsx_js.js', __FILE__ ) );
-wp_enqueue_style( 'lpagery_css', plugins_url( '../assets/css/lpagery.css', __FILE__ ) );
+wp_enqueue_style(
+    'lpagery_css',
+    plugins_url( '../assets/css/lpagery.css', __FILE__ ),
+    null,
+    "1.0.14"
+);
 wp_register_script(
     'lpagery_js',
     plugin_dir_url( __FILE__ ) . '../assets/js/lpagery.js',
     array( 'jquery' ),
-    '1.0.9',
+    '1.0.14',
     false
 );
 wp_enqueue_script( 'lpagery_js' );
@@ -29,26 +34,30 @@ wp_localize_script( 'lpagery_js', 'lpagery_ajax_object_root', array(
     'is_free_plan'                    => lpagery_fs()->is_free_plan(),
     'is_permalink_structure_disabled' => empty(get_option( "permalink_structure" )),
     'ajax_url'                        => admin_url( 'admin-ajax.php' ),
+    'plugin_dir'                      => plugin_dir_url( dirname( __FILE__ ) ),
     'nonce'                           => wp_create_nonce( "lpagery_ajax" ),
 ) );
 wp_register_script(
     'lpagery_modal_js',
     plugin_dir_url( __FILE__ ) . '../assets/js/lpagery_modal.js',
     array( 'jquery', 'jsgrid_js' ),
-    '1.0.13',
+    '1.0.14',
     false
 );
 wp_enqueue_script( 'lpagery_modal_js' );
 wp_localize_script( 'lpagery_modal_js', 'lpagery_ajax_object_modal', array(
-    'is_free_plan' => lpagery_fs()->is_free_plan(),
-    'ajax_url'     => admin_url( 'admin-ajax.php' ),
-    'nonce'        => wp_create_nonce( "lpagery_ajax" ),
+    'is_free_plan'     => lpagery_fs()->is_free_plan(),
+    'is_extended_plan' => lpagery_fs()->is_plan_or_trial( "extended" ),
+    'ajax_url'         => admin_url( 'admin-ajax.php' ),
+    'nonce'            => wp_create_nonce( "lpagery_ajax" ),
+    'plugin_dir'       => plugin_dir_url( dirname( __FILE__ ) ),
+    'upload_dir'       => wp_upload_dir(),
 ) );
 wp_register_script(
     'lpagery_settings_js',
     plugin_dir_url( __FILE__ ) . '../assets/js/lpagery_settings.js',
     array( 'jquery' ),
-    '1.0.6',
+    '1.0.14',
     false
 );
 wp_enqueue_script( 'lpagery_settings_js' );

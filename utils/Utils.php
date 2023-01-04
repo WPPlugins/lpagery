@@ -23,7 +23,7 @@ class LPageryUtils {
 		];
 	}
 
-	public static function sanitize_object( $input ) {
+	public static function lpagery_sanitize_object($input ) {
 
 		// Initialize the new array that will hold the sanitize values
 		$new_input = array();

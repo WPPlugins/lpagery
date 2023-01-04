@@ -28,10 +28,11 @@ class LPagerySettingsController {
 		] );
 	}
 
-	public static function lpagery_save_settings( $spintax, $post_types ) {
+	public static function lpagery_save_settings( $spintax, $post_types, $image_processing_enabled ) {
 
 		$settings = array(
 			'spintax'           => $spintax,
+			'image_processing' => $image_processing_enabled,
 			'custom_post_types' => $post_types
 		);
 
@@ -52,14 +53,18 @@ class LPagerySettingsController {
 		return filter_var( $settings['spintax'], FILTER_VALIDATE_BOOLEAN );
 	}
 
-	public static function lpagery_get_selected_custom_post_types() {
-		$settings = unserialize( get_user_option( 'lpagery_settings', get_current_user_id() ) );
+    public static function lpagery_get_image_processing_enabled() {
+        $settings = unserialize( get_user_option( 'lpagery_settings', get_current_user_id() ) );
 
-		return filter_var( $settings['custom_post_types'], FILTER_VALIDATE_BOOLEAN );
-	}
+        if ( $settings == null ) {
+            return filter_var( self::lpagery_get_default_settings()['image_processing'], FILTER_VALIDATE_BOOLEAN );
+        }
+
+        return filter_var( $settings['image_processing'], FILTER_VALIDATE_BOOLEAN );
+    }
 
 	private static function lpagery_get_settings_internal() {
-		if ( lpagery_fs()->is_free_plan() ) {
+		if ( lpagery_fs()->is_free_plan() || lpagery_fs()->is_plan_or_trial("standard", true)) {
 			return self::lpagery_get_default_settings();
 		}
 		$user_options = get_user_option( 'lpagery_settings', get_current_user_id() );
@@ -69,7 +74,8 @@ class LPagerySettingsController {
 
 	private static function lpagery_get_default_settings() {
 		return array(
-			"spintax" => false
+			"spintax" => false,
+            'image_processing' => false
 		);
 	}
 

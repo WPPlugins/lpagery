@@ -1,27 +1,27 @@
 ﻿=== Bulk Landing Page Creator for WordPress - LPagery ===
-Contributors: niklaslindemann, jonaslindemann
+Contributors: niklaslindemann, jonaslindemann, freemius
 Tags: landing page, page generator, bulk page, seo, local
 Requires at least: 5.0.2
 Tested up to: 6.1.1
 Requires PHP: 7.2
-Stable tag: 1.0.13
+Stable tag: 1.0.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 
-Generate landing pages in bulk. Fast and easy to use.
+Create landing pages in bulk. Fast and easy to use.
 
 
 == Description ==
 
 
-LPagery lets you generate hundreds or even thousands of landing pages in bulk. Simply create a template page and LPagery helps you automatically generate all the landing pages you need and want!
+LPagery lets you create hundreds or even thousands of landing pages in bulk. Simply create a template page and LPagery helps you automatically create all the landing pages you need and want!
 
 
 Boost your SEA campaigns and local SEO with local specific landing pages that fit the exact search of your users. 
 
 
-Tested and works with: 
+= Tested and works with =
 * WPBakery
 * Elementor
 * Divi
@@ -38,14 +38,15 @@ Tested and works with:
 * SiteOrigin Page Builder
 * Yoast SEO Plugin
 * RankMath SEO
+* All In One SEO
 
 
 
 
 = Features =
-* Bulk generate pages
+* Bulk create pages & posts
 * CSV import
-* Generate unlimited pages with the free plan
+* Create unlimited pages with the free plan
 * Easy & intuitive to use
 * High customization due to CSV and pagebuilder/theme compatibility
 
@@ -112,7 +113,7 @@ We are constantly testing LPagery with the most popular WordPress page builders 
 LPagery lets you create WordPress pages in bulk with custom data from your CSV Files. You simply need to create a template page with your placeholders. 
 
 = Is LPagery compatible with my SEO plugin? =
-Yes! LPagery works with the most popular SEO Plugins on the market like Yoast SEO and RankMath SEO and lets you customize the meta data of your generated pages.
+Yes! LPagery works with the most popular SEO Plugins on the market like Yoast SEO and RankMath SEO and lets you customize the meta data of your created pages.
 
 = Do I need local landing pages? =
 If you own a business with your customers in a local area (e.g. Stores, Handyman, Moving Company, Events etc.) you can profit of landing pages that are fitted to your customers search and increase your SEO presence.
@@ -121,6 +122,16 @@ If you own a business with your customers in a local area (e.g. Stores, Handyman
 Absolutly not! We designed LPagery to be easy to use. And if you encoutner any issues feel free to contact us and we will help you with your problem! 
 
 == Changelog ==
+
+= 1.0.14 - 2023-01-01 =
+* Feat: add pro badge in free version
+* Feat: add preview mode
+* Feat: add support for tags
+* Fix: unique names for global jquery functions
+* Fix: replace placeholders in brizy edit data
+* Fix: regex replace html fix. Only replace when keyword is wrapped in html
+* Fix: get spintax settings before the generation once to improve performance
+* Fix: add LPagery logo to intro
 
 = 1.0.13 - 2022-11-27 =
 * Fix: remove adding license key to enqueues

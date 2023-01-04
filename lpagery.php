@@ -3,12 +3,11 @@
 /*
 Plugin Name: LPagery
 Plugin URI: https://lpagery.io/
-Description: Generate hundreds or even thousands of landingpages for local businesses, services etc.
-Version: 1.0.13
+Description: Create hundreds or even thousands of landingpages for local businesses, services etc.
+Version: 1.0.14
 Author: LPagery
 License: GPLv2 or later
 */
-require_once plugin_dir_path( __FILE__ ) . 'controller/SettingsController.php';
 
 if ( !function_exists( 'lpagery_fs' ) ) {
     // Create a helper function for easy SDK access.

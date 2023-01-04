@@ -2,7 +2,7 @@
 
 
 <div class="Main" data-title="Welcome to LPagery">
-    <h2>Generate Landing Pages</h2>
+    <h2>Create Landing Pages</h2>
     <form method="post" id="lpageryform" enctype="multipart/form-data">
         <div id="template-section">
             <div class="template-path-section">
@@ -18,7 +18,7 @@
                 <select class="js-example-basic-single page-select" name="template_path" id="template_path"
                         style="margin-bottom: 20px" required>
                     <option value="">
-						<?php 
+                        <?php 
 echo  esc_attr( __( 'Select page' ) ) ;
 ?></option>
                 </select><br>
@@ -28,7 +28,7 @@ echo  esc_attr( __( 'Select page' ) ) ;
         <div id="parent-section" class="license-needed" license="extended">
             <label for="parent_path" class="select-label">2. Select Parent Page <span class="optional">(optional)</span>
                 <div class="tooltip">?
-                    <span class="tooltiptext">This will add a parent page to the generated pages and also will add the URI of the parent page to the URI of the generated pages.</span>
+                    <span class="tooltiptext">This will add a parent page to the created pages and also will add the URI of the parent page to the URI of the created pages.</span>
                 </div>
             </label>
 
@@ -36,7 +36,7 @@ echo  esc_attr( __( 'Select page' ) ) ;
             <select class="js-example-basic-single page-select" name="parent_path" id="parent_path"
                     style="margin-bottom: 20px">
                 <option value="">
-					<?php 
+                    <?php 
 echo  esc_attr( __( 'Select page' ) ) ;
 ?></option>
 
@@ -66,7 +66,7 @@ echo  esc_attr( __( 'Select page' ) ) ;
 
             <select class="js-example-basic-multiple" name="categories" id="categories"
                     style="margin-bottom: 20px" multiple="multiple">
-				<?php 
+                <?php 
 $categories = get_categories( array(
     'hide_empty' => false,
     'orderby'    => 'name',
@@ -88,10 +88,40 @@ foreach ( $categories as $category ) {
 
         </div>
 
+        <div license="extended" id="tags-section" class="license-needed">
+            <label for="tags" class="select-label">5. Select Tags <span class="optional">(optional)</span>
+
+            </label>
+
+
+            <select class="js-example-basic-multiple" name="tags" id="tags"
+                    style="margin-bottom: 20px" multiple="multiple">
+                <?php 
+$tags = get_tags( array(
+    'hide_empty' => false,
+    'orderby'    => 'name',
+    'order'      => 'ASC',
+) );
+$allowed_html = array(
+    'option' => array(
+    'value' => array(),
+),
+);
+foreach ( $tags as $tag ) {
+    $option = '<option value="' . esc_html( $tag->name ) . '">';
+    $option .= esc_html( $tag->name );
+    $option .= '</option>';
+    echo  wp_kses( $option, $allowed_html ) ;
+}
+?>
+            </select><br>
+
+        </div>
+
         <div license="extended" id="status-section" class="license-needed">
-            <label for="post_status" class="select-label">5. Select Page Status
+            <label for="post_status" class="select-label">6. Select Page Status
                 <div class="tooltip">?
-                    <span class="tooltiptext">Specify which status the generated pages should have</span>
+                    <span class="tooltiptext">Specify which status the created pages should have</span>
                 </div>
             </label>
 
@@ -112,7 +142,12 @@ foreach ( $categories as $category ) {
         <div id="modeRadio">
             <div id="radio-buttons" license="standard" class="license-needed">
                 <h3 id="input-heading">
-                    6. What input do you want to use?
+                    7. What input do you want to use?
+                    <img style="width: 40px; top: -100px;" class="img-pro"
+                         src="<?php 
+echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
+?>">
+
                 </h3>
                 <div class="input-type-wrapper">
                     <div id="csv">
@@ -120,11 +155,17 @@ foreach ( $categories as $category ) {
                                value="csv"/>CSV / XLSX
                     </div>
                     <div id="radius">
-                        <input type="radio" id="modeRadius" name="modeRadio" value="location"/> Radius
+                        <input type="radio" id="modeRadius" name="modeRadio" value="location"/>
+                        Radius
+
+
                     </div>
-                    <div id="googlesheet">
-                        <input type="radio" id="modeGoogleSheet" name="modeRadio" value="googlesheet"/> Google Sheet
+                    <div id="googlesheet" style=" display: inline-block; height: 50px">
+                        <input type="radio" id="modeGoogleSheet" name="modeRadio" value="googlesheet"/>
+                        Google Sheet
+
                     </div>
+
                 </div>
             </div>
 
@@ -142,7 +183,7 @@ foreach ( $categories as $category ) {
                     </div>
                 </div>
             </div>
-			<?php 
+            <?php 
 ?>
             <input type="hidden" id="lat" name="lat" required><br>
             <input type="hidden" id="lng" name="lng"><br>

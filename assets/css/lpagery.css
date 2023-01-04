@@ -273,7 +273,7 @@
 
 .lpagery-container .tooltip .tooltiptext {
     visibility: hidden;
-    width: 120px;
+    width: 160px;
     background-color: #fff;
     font-size: 11px;
     text-align: center;
@@ -623,6 +623,10 @@
     margin-top: 35px;
 }
 
+.lpagery-container #tags-section {
+    margin-top: 35px;
+}
+
 
 /**
  * Extracted from: SweetAlert
@@ -855,15 +859,15 @@
     transition: .4s;
 }
 
-.lpagery-container input:checked+.slider {
+.lpagery-container input:checked + .slider {
     background-color: #00C853;
 }
 
-.lpagery-container input:focus+.slider {
+.lpagery-container input:focus + .slider {
     box-shadow: 0 0 1px #00C853;
 }
 
-.lpagery-container input:checked+.slider:before {
+.lpagery-container input:checked + .slider:before {
     -webkit-transform: translateX(26px);
     -ms-transform: translateX(26px);
     transform: translateX(26px);
@@ -1013,10 +1017,11 @@
 
 .modal #lps-generate-row {
     display: flex;
+    margin-top: 15px;
     justify-content: space-between;
 }
 
-.modal #cancel {
+.modal .cancel-button {
     background-color: rgb(255 68 68);
 }
 
@@ -1047,4 +1052,47 @@
 
 .lpagery-container #settings_container .select-label {
     margin-bottom: 10px;
+}
+
+.lpagery-badge-container {
+    position: relative;
+    padding-top: 20px;
+    display: inline-block;
+}
+
+.lpagery-badge {
+    position: absolute;
+    right: -20px;
+    top: 10px;
+    text-align: center;
+    border-radius: 30px 30px 30px 30px;
+    color: white;
+    padding: 5px 10px;
+    font-size: 15px;
+}
+
+.license-needed input[type="text"] {
+    background-origin: padding-box;
+    background: url("../img/pro.svg") no-repeat right;
+    padding-right: 20px;
+    background-size: 40px;
+}
+
+.license-needed input[type="text"] {
+    background-origin: padding-box;
+    background: url("../img/pro.svg") no-repeat right;
+    padding-right: 20px;
+    background-size: 40px;
+}
+
+.license-needed select {
+    padding-right: 100px;
+    background: url("../img/pro.svg") no-repeat right;
+    background-size: 40px;
+}
+
+.license-needed .select2-selection {
+    z-index: 110000;
+    background: url("../img/pro.svg") no-repeat right;
+    background-size: 40px;
 }

@@ -30,8 +30,8 @@ function lpagery_custom_sanitize_title()
     wp_die();
 }
 
-add_action( 'wp_ajax_lpagery_generate_posts', 'lpagery_generate_posts' );
-function lpagery_generate_posts()
+add_action( 'wp_ajax_lpagery_create_posts', 'lpagery_create_posts' );
+function lpagery_create_posts()
 {
     check_ajax_referer( 'lpagery_ajax' );
     try {
@@ -55,6 +55,7 @@ function lpagery_generate_posts()
         $json_decode = array_map( 'sanitize_text_field', $json_decode );
         $page = get_post( $templatePath );
         $categories = array();
+        $tags = array();
         $status = 'publish';
         $slug = LPageryCustomSanitizer::lpagery_sanitize_title_with_dashes( $page->post_title );
         $parent_path = null;
@@ -64,12 +65,18 @@ function lpagery_generate_posts()
             array_push( $keys, '{' . $key . '}' );
             array_push( $values, $value );
         }
+        $params = array(
+            "keys"                     => $keys,
+            "values"                   => $values,
+            "spintax_enabled"          => LPagerySettingsController::lpagery_get_spintax_enabled(),
+            "image_processing_enabled" => false,
+        );
         LPageryPageCreator::lpagery_create_substituted_page(
-            $keys,
-            $values,
+            $params,
             $page,
             $parent_path,
             $categories,
+            $tags,
             $slug,
             $status
         );
@@ -91,11 +98,12 @@ add_action( 'wp_ajax_lpagery_save_settings', 'lpagery_save_settings' );
 function lpagery_save_settings()
 {
     check_ajax_referer( 'lpagery_ajax' );
-    $settings = LPageryUtils::sanitize_object( $_POST['settings'] );
+    $settings = LPageryUtils::lpagery_sanitize_object( $_POST['settings'] );
     $spintax_enabled = rest_sanitize_boolean( $settings['spintax'] );
+    $image_processing_enabled = rest_sanitize_boolean( $settings['image_processing'] );
     $custom_post_types = $settings['custom_post_types'];
     $custom_post_types = ( isset( $custom_post_types ) ? array_map( 'sanitize_text_field', $custom_post_types ) : array() );
-    LPagerySettingsController::lpagery_save_settings( $spintax_enabled, $custom_post_types );
+    LPagerySettingsController::lpagery_save_settings( $spintax_enabled, $custom_post_types, $image_processing_enabled );
     wp_die();
 }
 
@@ -135,4 +143,9 @@ function lpagery_get_post_type()
     $post = get_post( $post_id );
     echo  esc_html( $post->post_type ) ;
     wp_die();
+}
+
+function lpagery_starts_with( $string, $query )
+{
+    return substr( $string, 0, strlen( $query ) ) === $query;
 }

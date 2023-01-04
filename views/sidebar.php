@@ -13,7 +13,7 @@
         <a target="_blank" href="https://lpagery.io/pricing/" class="sidebar-block"
            id="pro-link">
             <h6><i class="fa-solid fa-unlock"></i> Want all features?</h6>
-            <p>Upgrage to Pro and unlock tons of useful features and the option to automatically generate pages for
+            <p>Upgrage to Pro and unlock tons of useful features and the option to automatically create pages for
                 cities in
                 your area.</p> <span class="lpagery-button">Upgrade to Pro!</span>
         </a>

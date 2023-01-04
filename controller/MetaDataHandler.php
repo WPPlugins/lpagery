@@ -3,7 +3,7 @@ require_once(plugin_dir_path( __FILE__ ) . '../utils/Utils.php');
 require_once(plugin_dir_path( __FILE__ ) . 'SubstitutionHandler.php');
 
 class LPageryMetaDataHandler {
-	public static function lpagery_copy_post_meta_info( $new_id, $post, $meta_excludelist, $keys, $values) {
+	public static function lpagery_copy_post_meta_info( $new_id, $post, $meta_excludelist, $params) {
 		$post_meta_keys = \get_post_custom_keys( $post->ID );
 		if ( empty( $post_meta_keys ) ) {
 			return;
@@ -37,7 +37,7 @@ class LPageryMetaDataHandler {
 			foreach ( $meta_values as $meta_value ) {
 				$meta_value = maybe_unserialize( $meta_value );
 
-				$replacedValue = ( LPagerySubstitutionHandler::lpagery_substitute( $keys, $values, $meta_value ) );
+				$replacedValue = ( LPagerySubstitutionHandler::lpagery_substitute($params, $meta_value ) );
 
 				add_post_meta( $new_id, $meta_key, LPageryUtils::lpagery_recursively_slash_strings( $replacedValue ) );
 			}

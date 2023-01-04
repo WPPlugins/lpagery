@@ -2,7 +2,7 @@
 
 class LPagerySubstitutionHandler
 {
-    public static function lpagery_substitute( $keys, $values, $content )
+    public static function lpagery_substitute( $params, $content )
     {
         $json = false;
         
@@ -14,14 +14,16 @@ class LPagerySubstitutionHandler
         
         
         if ( is_object( $content ) ) {
-            $content = (object) self::lpagery_substituteArray( $keys, $values, (array) $content );
+            $content = (object) self::lpagery_substituteArray( $params, (array) $content );
         } elseif ( is_array( $content ) ) {
-            $content = self::lpagery_substituteArray( $keys, $values, (array) $content );
+            $content = self::lpagery_substituteArray( $params, (array) $content );
         } else {
             
             if ( is_string( $content ) ) {
+                $keys = $params["keys"];
+                $values = $params["values"];
                 $content = str_ireplace( $keys, $values, $content );
-                $content = self::handle_spintax( $content );
+                $content = self::handle_spintax( $params, $content );
                 if ( self::is_HTML( $content ) ) {
                     foreach ( $keys as $index => $key ) {
                         $replaced_key = str_replace( array( "{", "}" ), "", $key );
@@ -30,7 +32,7 @@ class LPagerySubstitutionHandler
                         }
                         
                         if ( str_contains( $content, $replaced_key ) ) {
-                            $pattern = "/{(.*" . $replaced_key . ".*)\\}/";
+                            $pattern = "/{(<.*" . $replaced_key . ".*>)\\}/";
                             $replacement = $values[$index];
                             $content = preg_replace( $pattern, $replacement, $content );
                         }
@@ -63,10 +65,10 @@ class LPagerySubstitutionHandler
         return is_string( $content ) && is_array( json_decode( $content, true ) );
     }
     
-    public static function lpagery_substituteArray( $keys, $values, $array )
+    public static function lpagery_substituteArray( $params, $array )
     {
-        array_walk_recursive( $array, function ( &$value, $key ) use( $keys, $values ) {
-            $value = self::lpagery_substitute( $keys, $values, $value );
+        array_walk_recursive( $array, function ( &$value ) use( $params ) {
+            $value = self::lpagery_substitute( $params, $value );
         } );
         return $array;
     }
@@ -76,7 +78,7 @@ class LPagerySubstitutionHandler
      *
      * @return array|mixed|string|string[]|null
      */
-    private static function handle_spintax( $content )
+    private static function handle_spintax( $params, $content )
     {
         return $content;
     }

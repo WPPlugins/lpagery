@@ -1,13 +1,14 @@
 jQuery(function ($) {
 
     $('#save_settings').on('click', function (e) {
-        $.toggleRotating($(this), true)
+        $.lpageryToggleRotating($(this), true)
         var settings_payload = {
             "_ajax_nonce": lpagery_ajax_object_settings.nonce,
 
             'action': 'lpagery_save_settings',
             'settings': {
                 'spintax': $('#spintax-enabled').is(':checked'),
+                'image_processing': $('#image-processing-enabled').is(':checked'),
                 'custom_post_types': $('#custom_post_types').val()
             }
         }
@@ -15,12 +16,10 @@ jQuery(function ($) {
             "method": "post",
             "url": lpagery_ajax_object_settings.ajax_url,
             "data": settings_payload,
-            "success": function (response) {
-                console.log(response)
-                console.log("settings saved")
+            "success": function () {
                 setTimeout(function () {
-                    $.toggleRotating($('#save_settings'), false)
-                    $.toggleEnabled($('#save_settings'), false);
+                    $.lpageryToggleRotating($('#save_settings'), false)
+                    $.lpageryToggleEnabled ($('#save_settings'), false);
                 }, 300);
 
             }
@@ -28,7 +27,7 @@ jQuery(function ($) {
     })
 
     $('.lpagery-settings-input').bind('input keyup', function () {
-        $.toggleEnabled($('#save_settings'), true)
+        $.lpageryToggleEnabled ($('#save_settings'), true)
     });
     $.lpagery_load_settings = function () {
         var settings_payload = {
@@ -42,8 +41,8 @@ jQuery(function ($) {
             "success": function (response) {
                 var parsed = JSON.parse(response);
                 $('#spintax-enabled').prop('checked', JSON.parse(parsed.spintax))
+                $('#image-processing-enabled').prop('checked', JSON.parse(parsed.image_processing))
                 $('#custom_post_types').val(parsed.custom_post_types).change()
-                console.log(parsed);
             }
         })
     }

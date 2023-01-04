@@ -17,6 +17,11 @@
                 <label class="switch">
                     <input class="lpagery-settings-input" type="checkbox" id="spintax-enabled" name="spintax-enabled">
                     <span class="slider round"></span>
+                </label>
+                    <img style="width: 40px" class="img-pro"
+                         src="<?php 
+echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
+?>">
 
 
             </div>
@@ -32,7 +37,7 @@
                 <select class="js-example-basic-multiple lpagery-settings-input" name="custom_post_types"
                         id="custom_post_types"
                         style="margin-bottom: 20px" multiple="multiple">
-					<?php 
+                    <?php 
 $post_types = LPagerySettingsController::lpagery_get_post_types();
 $allowed_html = array(
     'option' => array(
@@ -49,7 +54,7 @@ foreach ( $post_types as $type ) {
                 </select><br>
             </div>
 
-			<?php 
+            <?php 
 ?>
             <button type="button" value="Save Settings" class="lpagery-button" name="save_settings" id="save_settings"
                     disabled>

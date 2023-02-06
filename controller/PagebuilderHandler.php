@@ -5,11 +5,14 @@ class LPageryPagebuilderHandler {
 	public static function lpagery_handle_pagebuilder( $sourcePostId, $targetPostId, $params) {
 		$post_meta_keys = get_post_custom_keys( $sourcePostId );
 		if ( in_array( '_elementor_version', $post_meta_keys ) ) {
-			self::lpagery_handle_elementor( $sourcePostId, $targetPostId );
+			self::lpagery_handle_elementor( $sourcePostId, $targetPostId, $params );
 		}
 		if ( in_array( 'brizy', $post_meta_keys ) ) {
 			self::lpagery_handle_brizy( $sourcePostId, $targetPostId , $params);
 		}
+        if ( in_array( 'vcv-pageContent', $post_meta_keys ) ) {
+            self::lpagery_handle_visual_composer( $sourcePostId, $targetPostId , $params);
+        }
 	}
 
 	/**
@@ -18,12 +21,13 @@ class LPageryPagebuilderHandler {
 	 *
 	 * @return void
 	 */
-	private static function lpagery_handle_elementor( $source_post_id, $target_post_id ) {
+	private static function lpagery_handle_elementor( $source_post_id, $target_post_id, $params ) {
 		$elementor_css_path = WP_CONTENT_DIR . "/uploads/elementor/css/";
 		$source_path       = $elementor_css_path . "post-" . $source_post_id . ".css";
 		$css_content       = file_get_contents( $source_path );
 
 		$css_content = str_replace( ".elementor-" . $source_post_id, ".elementor-" . $target_post_id, $css_content );
+        $css_content = LPagerySubstitutionHandler::lpagery_substitute($params, $css_content);
 		file_put_contents( $elementor_css_path . "post-" . $target_post_id . ".css", $css_content );
 	}
 
@@ -46,5 +50,18 @@ class LPageryPagebuilderHandler {
         $html_base64 = base64_encode( $substituted_html );
         $deserialized['brizy-post'][$key] = $html_base64;
         return $deserialized;
+    }
+
+    private static function lpagery_handle_visual_composer($sourcePostId, $targetPostId, $params)
+    {
+        $meta_values = get_post_custom_values( "vcv-pageContent", $sourcePostId);
+        foreach ($meta_values as $meta_value) {
+            if (is_string($meta_value)) {
+                $meta_value = rawurldecode($meta_value);
+                $meta_value = LPagerySubstitutionHandler::lpagery_substitute($params, $meta_value);
+                delete_post_meta( $targetPostId, "vcv-pageContent" );
+                add_post_meta( $targetPostId, "vcv-pageContent", rawurlencode($meta_value) );
+            }
+        }
     }
 }

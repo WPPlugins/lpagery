@@ -20,13 +20,13 @@ wp_enqueue_style(
     'lpagery_css',
     plugins_url( '../assets/css/lpagery.css', __FILE__ ),
     null,
-    "1.0.14"
+    "1.1.0"
 );
 wp_register_script(
     'lpagery_js',
     plugin_dir_url( __FILE__ ) . '../assets/js/lpagery.js',
     array( 'jquery' ),
-    '1.0.14',
+    '1.1.0',
     false
 );
 wp_enqueue_script( 'lpagery_js' );
@@ -41,7 +41,7 @@ wp_register_script(
     'lpagery_modal_js',
     plugin_dir_url( __FILE__ ) . '../assets/js/lpagery_modal.js',
     array( 'jquery', 'jsgrid_js' ),
-    '1.0.14',
+    '1.1.0',
     false
 );
 wp_enqueue_script( 'lpagery_modal_js' );
@@ -57,7 +57,7 @@ wp_register_script(
     'lpagery_settings_js',
     plugin_dir_url( __FILE__ ) . '../assets/js/lpagery_settings.js',
     array( 'jquery' ),
-    '1.0.14',
+    '1.1.0',
     false
 );
 wp_enqueue_script( 'lpagery_settings_js' );

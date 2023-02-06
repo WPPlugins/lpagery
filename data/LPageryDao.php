@@ -44,7 +44,7 @@ class LPageryDao {
         global $wpdb;
 
         $prepare = $wpdb->prepare(
-            "SELECT ID, guid FROM $wpdb->posts p where ID = %s and post_type = 'attachment' ", $id
+            "SELECT ID,post_title, guid FROM $wpdb->posts p where ID = %s and post_type = 'attachment' ", $id
         );
         return $wpdb->get_results( $prepare );
     }

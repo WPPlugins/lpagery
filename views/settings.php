@@ -7,7 +7,7 @@
 
                 <label class="select-label settings-element">Spintax
                     <div class="tooltip">?
-                        <span class="tooltiptext">Check to enable spintax processing For more on this check out our tutorial on spintax: <a
+                        <span class="tooltiptext">Check to enable spintax processing For more on this check out our tutorial on spintax: <a target="_blank" rel="noopener noreferrer"
                                     href="https://lpagery.io/docs/create-unique-content-using-the-spintax-function/">Click here</a>
                         If the pages are not looking as expected, try to disable this feature and contact info@lpagery.io
                         </span>
@@ -23,6 +23,34 @@
 echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
 ?>">
 
+
+            </div>
+
+
+            <div id="image-processing-setting-section" class="settings-area">
+
+                <label class="select-label settings-element">Image Processing (Beta)
+                    <div class="tooltip">?
+                        <span class="tooltiptext">Check to enable image processing For more on this check out our tutorial on image processing:  <a target="_blank" rel="noopener noreferrer"
+                                    href="https://lpagery.io/docs/how-to-use-the-image-processing-feature/">Click here</a> (Only supported for some page builders) It might take more time to create the pages when this feature is enabled
+                        </span>
+                    </div>
+                </label>
+
+
+                <label class="switch">
+
+                    <input class="lpagery-settings-input" type="checkbox" id="image-processing-enabled"
+                           name="image-processing-enabled">
+                    <span class="slider round"></span>
+
+
+                </label>
+
+                <img style="width: 40px" class="img-pro"
+                     src="<?php 
+echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
+?>">
 
             </div>
 

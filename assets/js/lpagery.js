@@ -200,6 +200,8 @@ jQuery(function ($) {
                     }
                     data.push(currentData)
                 }
+                console.log(headersFields)
+                console.log(data)
                 $.lpageryShowModal(headersFields, data);
             } catch (e) {
                 handleError(e);

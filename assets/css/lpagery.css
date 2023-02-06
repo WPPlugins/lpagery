@@ -796,9 +796,6 @@
     transform: translate(-50%, -50%);
 }
 
-.jsgrid-grid-body {
-    height: 350px !important;
-}
 
 .license-needed {
     opacity: 0.5;
@@ -1095,4 +1092,8 @@
     z-index: 110000;
     background: url("../img/pro.svg") no-repeat right;
     background-size: 40px;
+}
+
+.lpagery_img_not_found {
+    opacity: 0.4;
 }

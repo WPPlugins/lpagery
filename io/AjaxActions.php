@@ -1,9 +1,10 @@
 <?php
 
-require_once plugin_dir_path( __FILE__ ) . '../controller/PageCreator.php';
+require_once plugin_dir_path( __FILE__ ) . '../controller/CreatePostDelegate.php';
 require_once plugin_dir_path( __FILE__ ) . '../data/LPageryDao.php';
 require_once plugin_dir_path( __FILE__ ) . '../controller/CustomSanitizer.php';
 require_once plugin_dir_path( __FILE__ ) . '../controller/SettingsController.php';
+require_once plugin_dir_path( __FILE__ ) . '../controller/SubstitutionHandler.php';
 require_once plugin_dir_path( __FILE__ ) . '../utils/Utils.php';
 add_action( 'wp_ajax_lpagery_fetch_permalink', 'lpagery_fetch_permalink' );
 function lpagery_fetch_permalink()
@@ -35,51 +36,7 @@ function lpagery_create_posts()
 {
     check_ajax_referer( 'lpagery_ajax' );
     try {
-        $data = $_POST['data'];
-        $templatePath = (int) $_POST['templatePath'];
-        if ( empty($templatePath) ) {
-            throw new Exception( "TEMPLATE PATH EMPTY" );
-        }
-        if ( empty($data) ) {
-            throw new Exception( "DATA EMPTY" );
-        }
-        $data = stripslashes( $data );
-        if ( empty($data) ) {
-            throw new Exception( "DATA EMPTY" );
-        }
-        $json_decode = json_decode( $data, true );
-        if ( !is_array( $json_decode ) ) {
-            throw new Exception( "INVALID DATA " . $data );
-        }
-        $json_decode = array_map( 'urldecode', $json_decode );
-        $json_decode = array_map( 'sanitize_text_field', $json_decode );
-        $page = get_post( $templatePath );
-        $categories = array();
-        $tags = array();
-        $status = 'publish';
-        $slug = LPageryCustomSanitizer::lpagery_sanitize_title_with_dashes( $page->post_title );
-        $parent_path = null;
-        $keys = array();
-        $values = array();
-        foreach ( $json_decode as $key => $value ) {
-            array_push( $keys, '{' . $key . '}' );
-            array_push( $values, $value );
-        }
-        $params = array(
-            "keys"                     => $keys,
-            "values"                   => $values,
-            "spintax_enabled"          => LPagerySettingsController::lpagery_get_spintax_enabled(),
-            "image_processing_enabled" => false,
-        );
-        LPageryPageCreator::lpagery_create_substituted_page(
-            $params,
-            $page,
-            $parent_path,
-            $categories,
-            $tags,
-            $slug,
-            $status
-        );
+        $post = LPageryCreatePostDelegate::lpagery_create_post( $_POST );
     } catch ( Throwable $exception ) {
         print_r( json_encode( array(
             "success"   => false,
@@ -89,7 +46,7 @@ function lpagery_create_posts()
     }
     print_r( json_encode( array(
         "success"   => true,
-        "post_type" => $page->post_type,
+        "post_type" => $post->post_type,
     ) ) );
     wp_die();
 }
@@ -143,9 +100,4 @@ function lpagery_get_post_type()
     $post = get_post( $post_id );
     echo  esc_html( $post->post_type ) ;
     wp_die();
-}
-
-function lpagery_starts_with( $string, $query )
-{
-    return substr( $string, 0, strlen( $query ) ) === $query;
 }

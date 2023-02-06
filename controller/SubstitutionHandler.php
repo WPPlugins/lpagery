@@ -18,35 +18,51 @@ class LPagerySubstitutionHandler
         } elseif ( is_array( $content ) ) {
             $content = self::lpagery_substituteArray( $params, (array) $content );
         } else {
+            $source_attachment_ids = $params["source_attachment_ids"];
+            $target_attachment_ids = $params["target_attachment_ids"];
             
             if ( is_string( $content ) ) {
                 $keys = $params["keys"];
                 $values = $params["values"];
-                $content = str_ireplace( $keys, $values, $content );
-                $content = self::handle_spintax( $params, $content );
                 if ( self::is_HTML( $content ) ) {
-                    foreach ( $keys as $index => $key ) {
-                        $replaced_key = str_replace( array( "{", "}" ), "", $key );
-                        if ( empty($replaced_key) ) {
-                            continue;
-                        }
-                        
-                        if ( str_contains( $content, $replaced_key ) ) {
-                            $pattern = "/{(<.*" . $replaced_key . ".*>)\\}/";
-                            $replacement = $values[$index];
-                            $content = preg_replace( $pattern, $replacement, $content );
-                        }
-                    
+                    if ( str_contains( $content, "<img" ) && $params["image_processing_enabled"] ) {
+                        $content = self::replace_images(
+                            $content,
+                            $keys,
+                            $values,
+                            $source_attachment_ids,
+                            $target_attachment_ids
+                        );
                     }
                 }
             }
-        
+            
+            $content = str_ireplace( $keys, $values, $content );
+            $content = self::fix_newlines( $content );
+            $content = self::handle_spintax( $params, $content );
+            if ( self::is_HTML( $content ) ) {
+                foreach ( $keys as $index => $key ) {
+                    $replaced_key = str_replace( array( "{", "}" ), "", $key );
+                    if ( empty($replaced_key) ) {
+                        continue;
+                    }
+                    
+                    if ( str_contains( $content, $replaced_key ) ) {
+                        $pattern = "/{(<.*" . $replaced_key . ".*>)\\}/";
+                        $replacement = $values[$index];
+                        $content = preg_replace( $pattern, $replacement, $content );
+                    }
+                
+                }
+            }
+            $content = self::replace_attachment_ids( $content, $source_attachment_ids, $target_attachment_ids );
         }
         
+        $return_value = $content;
         if ( $json ) {
-            return json_encode( $content, JSON_HEX_QUOT );
+            $return_value = json_encode( $content, JSON_HEX_QUOT );
         }
-        return $content;
+        return $return_value;
     }
     
     private static function is_HTML( $string )
@@ -58,6 +74,83 @@ class LPagerySubstitutionHandler
             return false;
         }
     
+    }
+    
+    private static function replace_images(
+        $content,
+        $keys,
+        $values,
+        $source_attachment_ids,
+        $target_attachment_ids
+    )
+    {
+        $dom = new DomDocument();
+        $dom->loadHTML( $content, LIBXML_HTML_NODEFDTD | LIBXML_HTML_NOIMPLIED );
+        $images = $dom->getElementsByTagName( "img" );
+        foreach ( $images as $image ) {
+            $src_set = false;
+            
+            if ( $image->getAttribute( "src" ) ) {
+                $index_src = array_search( $image->getAttribute( "src" ), $keys );
+                
+                if ( $index_src ) {
+                    $image->setAttribute( "src", $values[$index_src] );
+                    $src_set = true;
+                }
+            
+            }
+            
+            $attachment_postid = self::find_post_id_from_path( $image->getAttribute( "src" ) );
+            $source_index = array_search( $attachment_postid, $source_attachment_ids );
+            
+            if ( is_numeric( $source_index ) ) {
+                $target_attachment_id = $target_attachment_ids[$source_index];
+                
+                if ( $target_attachment_id ) {
+                    if ( !$src_set ) {
+                        $image->setAttribute( "src", wp_get_attachment_url( $target_attachment_id ) );
+                    }
+                    $image_alt = get_post_meta( $target_attachment_id, '_wp_attachment_image_alt', true );
+                    $image->setAttribute( "alt", $image_alt );
+                    $title = get_the_title( $target_attachment_id );
+                    $image->setAttribute( "title", $title );
+                    if ( $image->getAttribute( "srcset" ) ) {
+                        $image->setAttribute( "srcset", wp_get_attachment_image_srcset( $target_attachment_id ) );
+                    }
+                    if ( $image->getAttribute( "data-img-src" ) ) {
+                        $image->setAttribute( "data-img-src", wp_get_attachment_url( $target_attachment_id ) );
+                    }
+                    if ( $image->getAttribute( "data-attachment-id" ) ) {
+                        $image->setAttribute( "data-attachment-id", $target_attachment_id );
+                    }
+                    if ( $image->getAttribute( "sizes" ) ) {
+                        $image->setAttribute( "sizes", wp_get_attachment_image_sizes( $target_attachment_id, "large" ) );
+                    }
+                }
+            
+            }
+        
+        }
+        return self::fix_newlines( $dom->saveHTML() );
+    }
+    
+    /**
+     * @param $content
+     * @param $source_attachment_ids
+     * @param $target_attachment_ids
+     * @return mixed
+     */
+    private static function replace_attachment_ids( $content, $source_attachment_ids, $target_attachment_ids )
+    {
+        if ( is_numeric( $content ) ) {
+            foreach ( $source_attachment_ids as $key => $source_attachment_id ) {
+                $target_attachment_id = $target_attachment_ids[$key];
+                if ( $content == $source_attachment_id ) {
+                    $content = $target_attachment_id;
+                }
+            }
+        }
+        return $content;
     }
     
     private static function is_json( $content ) : bool
@@ -90,10 +183,40 @@ class LPagerySubstitutionHandler
      */
     private static function fix_newlines( $content )
     {
-        if ( str_contains( $content, "\\n" ) && !str_contains( $content, "\\r\\n" ) && !str_contains( $content, "\\\\n" ) ) {
-            $content = str_replace( "\\n", "\\\\n", $content );
+        if ( str_contains( $content, "\\\\n" ) ) {
+            $content = str_replace( "\\\\n", '', $content );
+        }
+        if ( str_contains( $content, "\\\n" ) ) {
+            $content = str_replace( "\\\n", '', $content );
+        }
+        if ( str_contains( $content, "\\n" ) ) {
+            $content = str_replace( "\\n", '', $content );
         }
         return $content;
+    }
+    
+    private static function find_post_id_from_path( $path )
+    {
+        
+        if ( substr( $path, 0, 4 ) !== "http" ) {
+            $path = strstr( $path, '/' );
+            $path = trim( $path, '/' );
+        }
+        
+        // detect if is a media resize, and strip resize portion of file name
+        if ( preg_match( '/(-\\d{1,4}x\\d{1,4})\\.(jpg|jpeg|png|gif)$/i', $path, $matches ) ) {
+            $path = str_ireplace( $matches[1], '', $path );
+        }
+        // process and include the year / month folders so WP function below finds properly
+        
+        if ( preg_match( '/uploads\\/(\\d{1,4}\\/)?(\\d{1,2}\\/)?(.+)$/i', $path, $matches ) ) {
+            unset( $matches[0] );
+            $path = implode( '', $matches );
+        }
+        
+        // at this point, $path contains the year/month/file name (without resize info)
+        // call WP native function to find post ID properly
+        return attachment_url_to_postid( $path );
     }
 
 }

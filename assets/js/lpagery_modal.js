@@ -1,5 +1,7 @@
 jQuery(function ($) {
         var canceled = false;
+        var last_index = null;
+        var image_data_cache_container = [];
         $.validator.setDefaults({
             ignore: []
         });
@@ -47,15 +49,7 @@ jQuery(function ($) {
             $.modal.close();
         })
 
-        function createPage(data, index) {
-            if (canceled) {
-                return false;
-            }
-
-            var fields = $("#page_generation_grid").jsGrid("option", "fields");
-
-            let element = data[index];
-
+        function prepare_grid_data(fields, element) {
             fields.forEach(field => {
                 if (!element[field.name]) {
                     element[field.name] = ""
@@ -64,12 +58,24 @@ jQuery(function ($) {
             let filtered_element = {};
 
             for (const [key, value] of Object.entries(element)) {
-                let filtered_key = String(key).replace(/(\r\n|\n|\r)/gm, "");
+                let filtered_key = String(key).replaceAll("\u2024", ".")
+                filtered_key = filtered_key.replace(/(\r\n|\n|\r)/gm, "");
                 let filtered_value = String(value).replace(/(\r\n|\n|\r)/gm, "");
                 filtered_value = encodeURI(filtered_value);
                 filtered_element[filtered_key] = filtered_value;
             }
-            let jsonString = JSON.stringify(filtered_element);
+            return (filtered_element);
+        }
+
+        function createPage(data, index) {
+            if (canceled) {
+                return false;
+            }
+
+            var fields = $("#page_generation_grid").jsGrid("option", "fields");
+
+            let element = data[index];
+            let jsonString = JSON.stringify(prepare_grid_data(fields, element));
 
             var ajaxData = {
                 "action": 'lpagery_create_posts',
@@ -127,7 +133,7 @@ jQuery(function ($) {
                     }
 
                     createPage(data, ++index);
-                    }
+                }
 
             })
 
@@ -156,6 +162,7 @@ jQuery(function ($) {
         })
 
         $.lpageryGetHeaders = function getHeaders(headers) {
+            headers.push("lpagery_row_id")
             var settings_payload = {
                 'action': 'lpagery_get_settings',
                 "_ajax_nonce": lpagery_ajax_object_settings.nonce
@@ -168,46 +175,120 @@ jQuery(function ($) {
             }).responseText;
 
             var parsed = JSON.parse(responseText);
-            //var image_processing_enabled = parsed.image_processing;
-            return headers.map(headerValue => {
-                /*if (!lpagery_ajax_object_modal.is_free_plan && lpagery_ajax_object_modal.is_extended_plan && image_processing_enabled) {
-                    if (headerValue.startsWith("img_")) {
-                        return {
-                            "name": headerValue,
-                            "type": "text",
-                            itemTemplate: function (value, item) {
-                                var ajaxData = {
-                                    "action": 'lpagery_get_image_url',
-                                    "name": encodeURIComponent(value),
-                                    "_ajax_nonce": lpagery_ajax_object_modal.nonce
-                                };
-                                var response_text = jQuery.ajax({
-                                    "method": "get",
-                                    "url": lpagery_ajax_object_modal.ajax_url,
-                                    "data": ajaxData,
-                                    async: false,
-                                }).responseText;
+            var image_processing_enabled = parsed.image_processing;
 
-                                if (response_text === "") {
+            function get_image_url_data(header_value, data) {
+                var ajaxData = {
+                    "action": 'lpagery_get_image_urls',
+                    "header_name": encodeURIComponent(header_value),
+                    "data": JSON.stringify(data),
+                    "_ajax_nonce": lpagery_ajax_object_modal.nonce
+                };
+                var response = jQuery.ajax({
+                    "method": "post",
+                    "url": lpagery_ajax_object_modal.ajax_url,
+                    "data": ajaxData,
+                    async: false,
+                }).responseText;
+                return JSON.parse(response);
+            }
+
+            return headers.map(headerValue => {
+                headerValue = headerValue.replace(/(\r\n|\n|\r)/gm, "");
+                if (!lpagery_ajax_object_modal.is_free_plan && lpagery_ajax_object_modal.is_extended_plan && image_processing_enabled) {
+                    if (isImageColumn(headerValue)) {
+                        let replaced_header_value = headerValue.replaceAll(".", "\u2024")
+                        return {
+                            "name": replaced_header_value,
+                            "sorting": false,
+                            headerTemplate: function () {
+                                let image_data = get_image_url_data(headerValue);
+                                let first_result = image_data[0];
+                                let url = first_result.url;
+                                if (url) {
+                                    return $('<img  src="' + url + '" alt="image" "width="42" height="42" title="' + headerValue + '">')
+                                } else {
+                                    let not_found_imd = lpagery_ajax_object_modal.plugin_dir + "/../assets/img/image-not-found-icon.png"
+                                    return $('<img class="lpagery_img_not_found" src="' + not_found_imd + '" alt="image" "width="42" height="42" title="No image with name ' + headerValue + ' found">')
+                                }
+
+                            },
+                            "type": "text",
+
+                            itemTemplate: function (value, row_item) {
+                                let lpagery_row_id = row_item.lpagery_row_id;
+                                let image_data_cache = image_data_cache_container[headerValue]
+                                if (image_data_cache == null || image_data_cache.length === 0) {
+                                    let data = $("#page_generation_grid").jsGrid("option", "data");
+                                    let prepared_data = data.map(element => prepare_grid_data(headers, element));
+                                    image_data_cache = get_image_url_data(headerValue, (prepared_data));
+                                    image_data_cache_container[headerValue] = image_data_cache;
+                                }
+                                let image_data;
+                                let cached_image_value = image_data_cache_container[headerValue].find(element => element.lpagery_row_id == lpagery_row_id);
+
+                                if (cached_image_value == null) {
+                                    let prepareGridData = prepare_grid_data(headers, row_item);
+                                    image_data = get_image_url_data(headerValue, [prepareGridData])[0]
+                                    image_data_cache_container[headerValue].push(image_data)
+
+                                } else {
+                                    image_data = cached_image_value;
+                                }
+
+                                if (!image_data.url) {
                                     let not_found_imd = lpagery_ajax_object_modal.plugin_dir + "/../assets/img/image-not-found-icon.png"
                                     return '<img class="lpagery_img_not_found" style="opacity: 0.4" src="' + not_found_imd + '" alt="image" "width="42" height="42">'
                                 }
 
                                 if (headers.some(it => value.toLowerCase().includes("{" + it.toLowerCase() + "}"))) {
-                                    return '<div class="lpagery-badge-container">\n' +
-                                        '        <a href="#">\n' +
-                                        '            <span class="lpagery-badge"><i class="fa-solid fa-copy" style=" color: #3242D7DB;" title="This image will be copied and placed to your media library with the according placeholders"></i></span>\n' +
-                                        '            <img src="' + response_text + '"  alt="" "width="42" height="42"/>\n' +
-                                        '        </a>\n' +
-                                        '    </div>'
+                                    if (image_data.image_exists) {
+                                        return '<div class="lpagery-badge-container">\n' +
+                                            '        <a href="#">\n' +
+                                            '            <span class="lpagery-badge"><i class="fa-solid fa-file" style=" color: #3242D7DB;" title="An image with the name ' + image_data.file_name + ' already exists in your media library. The existing image will be used"></i></span>\n' +
+                                            '            <img src="' + image_data.url + '"  alt="" "width="42" height="42"/>\n' +
+                                            '        </a>\n' +
+                                            '    </div>'
+                                    } else {
+                                        return '<div class="lpagery-badge-container">\n' +
+                                            '        <a href="#">\n' +
+                                            '            <span class="lpagery-badge"><i class="fa-solid fa-copy" style=" color: #3242D7DB;" title="This image will be copied and placed to your media library having the name ' + image_data.file_name + '. The metadata of the image will be replaced accordingly to the defined placeholders"></i></span>\n' +
+                                            '            <img src="' + image_data.url + '"  alt="" "width="42" height="42"/>\n' +
+                                            '        </a>\n' +
+                                            '    </div>'
+
+                                    }
                                 }
-                                return '<img src="' + response_text + '" alt="image" "width="42" height="42">'
+                                return '<img src="' + image_data.url + '" alt="image" "width="42" height="42" style="margin-top:18px">'
                             }
                         }
                     }
-                }*/
+                }
+                if (headerValue === "lpagery_row_id") {
+                    return {
+                        "name": "lpagery_row_id",
+                        "visible": false,
+
+                        "type": "text",
+                        insertTemplate: function () {
+                            let data = $("#page_generation_grid").jsGrid("option", "data");
+
+                            var $result = jsGrid.fields.text.prototype.insertTemplate.call(this); // original input
+
+                            if (last_index == null) {
+                                last_index = data.length;
+                            } else {
+                                last_index++;
+                            }
+                            $result.val(last_index);
+
+                            return $result;
+                        }
+                    }
+
+                }
                 return {
-                    "name": headerValue,
+                    "name": (headerValue.replaceAll(".", "\u2024")),
                     "type": "text"
                 }
             });
@@ -227,6 +308,13 @@ jQuery(function ($) {
         }
 
         $.lpageryShowModal = function showModal(headersFields, data) {
+            image_data_cache_container = [];
+            let row_index = 0;
+            data = data.map(element => {
+                element.lpagery_row_id = row_index
+                row_index++;
+                return element
+            });
             jQuery('#fadeout').css({pointerEvents: ""})
 
             $('#error-area').hide();
@@ -243,19 +331,23 @@ jQuery(function ($) {
             }
 
             $("#page_generation_grid").jsGrid({
-                width: "100%",
-                height: "400px",
+                    width: "100%",
+                    height: "450px",
 
-                inserting: !lpagery_ajax_object_modal.is_free_plan,
-                editing: !lpagery_ajax_object_modal.is_free_plan,
-                sorting: true,
-                paging: false,
-                selecting: true,
-                confirmDeleting: false,
-                data: data,
+                    inserting: !lpagery_ajax_object_modal.is_free_plan,
+                    editing: !lpagery_ajax_object_modal.is_free_plan,
+                    sorting: true,
+                    paging: false,
+                    selecting: true,
+                    confirmDeleting: false,
+                    data: data,
+                    onItemUpdating: function () {
+                        image_data_cache_container = [];
+                    },
 
-                fields: headersFields
-            });
+                    fields: headersFields
+                }
+            );
 
 
             $('#confirmModal').modal({
@@ -301,10 +393,11 @@ jQuery(function ($) {
             canceled = true;
             let errorsString = errors.map(s => '\n' + s).toString();
             $('#error-content').html(errorsString)
-
-
         }
 
+        function isImageColumn(name) {
+            return ['.png', '.jpg', '.jpeg', '.heic', '.gif', '.svg', '.webp'].some(ending => name.endsWith(ending))
+        }
 
     }
 )

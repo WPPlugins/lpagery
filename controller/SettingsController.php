@@ -22,7 +22,9 @@ class LPagerySettingsController {
 	}
 
 	public static function lpagery_get_post_types() {
-		return array_filter( get_post_types( array( 'hierarchical' => true ) ), [
+        return array_filter( get_post_types(array(
+            'public'   => true
+        )  ), [
 			__CLASS__,
 			"lpagery_filter_post_type"
 		] );

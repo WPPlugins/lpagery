@@ -4,7 +4,7 @@ Tags: landing page, page generator, bulk page, seo, local
 Requires at least: 5.0.2
 Tested up to: 6.1.1
 Requires PHP: 7.2
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,6 +63,7 @@ LPagery Pro offers the tools necessary for the full automatization for the creat
 * Assign Parent to Pages
 * Select Page Status
 * Dynamic Content (Spintax)
+* Dynamic Images
 * Custom Post Types
 * Priority E-Mail Support
 
@@ -123,7 +124,10 @@ Absolutly not! We designed LPagery to be easy to use. And if you encoutner any i
 
 == Changelog ==
 
-= 1.1.0 - 2023-02-02 =
+= 1.1.1 - 2023-02-07 =
+* Fix: unique ids for HTML elements
+
+= 1.1.0 - 2023-02-06 =
 * Feat: add support for not hierarchical post types
 * Feat: add image Processing (pro only)
 * Fix: remove all "\n" from content

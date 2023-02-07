@@ -1,9 +1,10 @@
 jQuery(function ($) {
+    $("#lpagery_form_invalid").hide();
     jQuery.validator.setDefaults({
         success: "valid"
     });
     jQuery.validator.addMethod("validate_csv", function (value, element, options) {
-        if (!$('#modeCsv:checked').val()) {
+        if (!$('#lpagery_modeCsv:checked').val()) {
             return true;
         }
         let filledInputs = $('.csv_input:input').filter((i, element) => {
@@ -17,7 +18,7 @@ jQuery(function ($) {
     var isHeadlessChrome = window.navigator.userAgent.includes("HeadlessChrome");
     //Intro Free Version
     var lpageryIntroShowed = localStorage.getItem('lpagery_intro_showed_free');
-    if (!isHeadlessChrome && !lpageryIntroShowed && window.location.href.includes("lpagery") && lpagery_ajax_object_root.is_free_plan && $('#dashboard_container').length) {
+    if (!isHeadlessChrome && !lpageryIntroShowed && window.location.href.includes("lpagery") && lpagery_ajax_object_root.is_free_plan && $('#lpagery_dashboard_container').length) {
         let image_url = lpagery_ajax_object_root.plugin_dir + "/../assets/img/LP_Logo_horizontal_2022_RZ.png";
         introJs().setOptions({
             disableInteraction: true,
@@ -36,7 +37,7 @@ jQuery(function ($) {
 
                 },
                 {
-                    element: document.querySelector('#menu-pages'),
+                    element: document.querySelector('#lpagery_menu-pages'),
                     title: 'Step 1-2: Creating a template',
                     intro: 'You can use a regular page as template page, you just have to insert certain placeholders. Check out our step-by-step guide on <a href="https://lpagery.io/docs/create-a-template-page/" target="_blank">How to Create a Template Page</a>',
                     position: 'right',
@@ -54,7 +55,7 @@ jQuery(function ($) {
 
 
                 {
-                    element: document.querySelector('#docs-link'),
+                    element: document.querySelector('#lpagery_docs-link'),
                     title: 'More Information',
                     intro: 'For detailed tutorials and more help, make sure to check out our <a href="https://lpagery.io/documentation/">documentation</a>',
                     position: 'bottom',
@@ -62,7 +63,7 @@ jQuery(function ($) {
                 },
 
                 {
-                    element: document.querySelector('#pro-link'),
+                    element: document.querySelector('#lpagery_pro-link'),
                     title: 'Go Pro!',
                     intro: 'If you want to have full control over the created pages and use all features, check out our Pro plans:  <a href="https://lpagery.io/pricing/">Go Pro!</a>',
                     position: 'bottom',
@@ -126,7 +127,7 @@ jQuery(function ($) {
     $('.js-example-basic-multiple').select2();
 
 
-    $('#slug').bind('input keyup', function () {
+    $('#lpagery_slug').bind('input keyup', function () {
         var $this = $(this);
         var delay = 300; // 2 seconds delay after last input
 
@@ -138,13 +139,13 @@ jQuery(function ($) {
         }, delay));
     });
 
-    $('#parent_path').on('change', function (e) {
+    $('#lpagery_parent_path').on('change', function (e) {
         refreshSlug();
     })
 
-    $('#template_path').on('change', function (e) {
-        let slug = $('#slug');
-        let selectedName = $("#template_path option:selected").text();
+    $('#lpagery_template_path').on('change', function (e) {
+        let slug = $('#lpagery_slug');
+        let selectedName = $("#lpagery_template_path option:selected").text();
         if (!slug.val() || lpagery_ajax_object_root.is_free_plan) {
             var ajaxData = {
                 action: 'lpagery_custom_sanitize_title',
@@ -166,8 +167,8 @@ jQuery(function ($) {
     function handleError(e) {
         console.log(e);
         $.modal.close();
-        $.lpageryToggleRotating($('#next'), false)
-        $('#error_span').show();
+        $.lpageryToggleRotating($('#lpagery_next'), false)
+        $('#lpagery_error_span').show();
     }
 
     function handleCsv(file) {
@@ -200,8 +201,6 @@ jQuery(function ($) {
                     }
                     data.push(currentData)
                 }
-                console.log(headersFields)
-                console.log(data)
                 $.lpageryShowModal(headersFields, data);
             } catch (e) {
                 handleError(e);
@@ -223,11 +222,11 @@ jQuery(function ($) {
         }
     }
 
-    $('#next').on('click', function () {
-        $('#error_span').hide();
+    $('#lpagery_next').on('click', function () {
+        $('#lpagery_error_span').hide();
         try {
 
-            let lpageryForm = $('#lpageryform');
+            let lpageryForm = $('#lpagery_form');
             let valid = lpageryForm.validate({
                 errorPlacement: function (error, element) {
                     if (element.attr("name") == "template_path")
@@ -243,7 +242,7 @@ jQuery(function ($) {
                 },
                 rules: {
                     lat: {
-                        required: '#modeRadius:checked'
+                        required: '#lpagery_modeRadius:checked'
                     },
                     google_sheet_url: {
                         validate_csv: true,
@@ -258,15 +257,17 @@ jQuery(function ($) {
             }).form()
 
             if (!valid) {
+                $("#lpagery_form_invalid").show();
+
                 return
             }
-            $.lpageryToggleRotating($('#next'), true)
+            $.lpageryToggleRotating($('#lpagery_next'), true)
 
 
             let mode = $("input[name$='modeRadio']:checked").val()
 
             if (mode === 'csv') {
-                var file = $('#upload_csv').prop('files')[0];
+                var file = $('#lpagery_upload_csv').prop('files')[0];
                 if (file) {
                     if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
                         handleExcel(file);
@@ -281,7 +282,7 @@ jQuery(function ($) {
                     $.fetchCities();
                 }
             } else {
-                let googleSheetUrl = $('#google_sheet_url').val();
+                let googleSheetUrl = $('#lpagery_google_sheet_url').val();
                 if (googleSheetUrl && $.fetchGoogleSheet) {
                     $.fetchGoogleSheet();
                 }
@@ -292,55 +293,55 @@ jQuery(function ($) {
     })
 
     function refreshSlug() {
-        let slugValue = $('#slug').val();
+        let slugValue = $('#lpagery_slug').val();
         if (slugValue) {
             var ajaxData = {
                 "_ajax_nonce": lpagery_ajax_object_root.nonce,
                 action: 'lpagery_fetch_permalink',
-                post_id: $('#parent_path').val(),
+                post_id: $('#lpagery_parent_path').val(),
                 slug: slugValue
             };
             jQuery.get(
                 lpagery_ajax_object_root.ajax_url,
                 ajaxData,
                 function (response) {
-                    $('#slug_preview').text(response)
+                    $('#lpagery_slug_preview').text(response)
                 }
             );
         } else {
-            $('#slug_preview').text('')
+            $('#lpagery_slug_preview').text('')
         }
     }
 
     if (lpagery_ajax_object_root.is_permalink_structure_disabled) {
-        $('#slug_disabled').show();
-        $('#slug_preview').hide();
+        $('#lpagery_slug_disabled').show();
+        $('#lpagery_slug_preview').hide();
     }
 
     $('.tabs > a').on("click", function (e) {
         let element = $(this)[0];
         switch (element.id) {
-            case "anchor_settings": {
+            case "lpagery_anchor_settings": {
                 $.lpagery_load_settings();
-                $("#dashboard_container ").hide();
-                $("#settings_container").show();
-                $("#pro_container").hide();
-                $("#presets_container").hide();
+                $("#lpagery_dashboard_container ").hide();
+                $("#lpagery_settings_container").show();
+                $("#lpagery_pro_container").hide();
+                $("#lpagery_presets_container").hide();
                 break;
             }
-            case "anchor_dashboard": {
-                $("#dashboard_container ").show();
-                $("#settings_container").hide();
-                $("#pro_container").hide();
-                $("#presets_container").hide();
+            case "lpagery_anchor_dashboard": {
+                $("#lpagery_dashboard_container ").show();
+                $("#lpagery_settings_container").hide();
+                $("#lpagery_pro_container").hide();
+                $("#lpagery_presets_container").hide();
 
                 break;
             }
-            case "anchor_pro": {
-                $("#dashboard_container ").hide();
-                $("#settings_container").hide();
-                $("#pro_container").show();
-                $("#presets_container").hide();
+            case "lpagery_anchor_pro": {
+                $("#lpagery_dashboard_container ").hide();
+                $("#lpagery_settings_container").hide();
+                $("#lpagery_pro_container").show();
+                $("#lpagery_presets_container").hide();
 
             }
         }

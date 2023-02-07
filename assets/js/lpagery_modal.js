@@ -7,32 +7,32 @@ jQuery(function ($) {
         });
 
 
-        $('#columnnamesubmit').on('click', function () {
-            var fields = $("#page_generation_grid").jsGrid("option", "fields");
-            var columnTitle = $('#columnname').val();
+        $('#lpagery_columnnamesubmit').on('click', function () {
+            var fields = $("#lpagery_page_generation_grid").jsGrid("option", "fields");
+            var columnTitle = $('#lpagery_columnname').val();
             fields.splice(fields.length - 1, 0, {"type": "text", "name": columnTitle})
-            $("#page_generation_grid").jsGrid("option", "fields", fields)
+            $("#lpagery_page_generation_grid").jsGrid("option", "fields", fields)
         })
 
         function start_creation() {
             canceled = false;
-            $.lpageryToggleRotating($('#accept'), true);
-            var data = $("#page_generation_grid").jsGrid("option", "data");
+            $.lpageryToggleRotating($('#lpagery_accept'), true);
+            var data = $("#lpagery_page_generation_grid").jsGrid("option", "data");
 
             createPage(data, 0)
         }
 
-        $('#accept').on('click', function () {
+        $('#lpagery_accept').on('click', function () {
             if (!not_found_images_exist()) {
                 start_creation();
             }
         })
 
         function not_found_images_exist() {
-            let not_found_images = $("#page_generation_grid").find("img.lpagery_img_not_found").length;
+            let not_found_images = $("#lpagery_page_generation_grid").find("img.lpagery_img_not_found").length;
             if (not_found_images > 0) {
-                $('#img_not_found_count').text(not_found_images)
-                $('#img_not_found_modal').modal({
+                $('#lpagery_img_not_found_count').text(not_found_images)
+                $('#lpagery_img_not_found_modal').modal({
                     closeExisting: false
                 });
                 return true;
@@ -40,12 +40,12 @@ jQuery(function ($) {
             return false;
         }
 
-        $('#accept_img_not_found').on('click', function () {
+        $('#lpagery_accept_img_not_found').on('click', function () {
             $.modal.close();
             start_creation();
         })
 
-        $('#cancel_img_not_found').on('click', function () {
+        $('#lpagery_cancel_img_not_found').on('click', function () {
             $.modal.close();
         })
 
@@ -72,7 +72,7 @@ jQuery(function ($) {
                 return false;
             }
 
-            var fields = $("#page_generation_grid").jsGrid("option", "fields");
+            var fields = $("#lpagery_page_generation_grid").jsGrid("option", "fields");
 
             let element = data[index];
             let jsonString = JSON.stringify(prepare_grid_data(fields, element));
@@ -80,12 +80,12 @@ jQuery(function ($) {
             var ajaxData = {
                 "action": 'lpagery_create_posts',
                 "data": jsonString,
-                "categories": $('#categories').val(),
-                "tags": $('#tags').val(),
-                "templatePath": $('#template_path').val(),
-                "parent_path": $('#parent_path').val(),
-                "slug": $('#slug').val(),
-                "status": $('#post_status').val(),
+                "categories": $('#lpagery_categories').val(),
+                "tags": $('#lpagery_tags').val(),
+                "templatePath": $('#lpagery_template_path').val(),
+                "parent_path": $('#lpagery_parent_path').val(),
+                "slug": $('#lpagery_slug').val(),
+                "status": $('#lpagery_post_status').val(),
                 "_ajax_nonce": lpagery_ajax_object_modal.nonce
             };
 
@@ -113,12 +113,12 @@ jQuery(function ($) {
                         return;
                     }
 
-                    $('#pagestatus').html("Created <b>" + index + "</b> of <b>" + data.length + "</b> Pages")
-                    if (index === (data.length - 1) || (($("#preview-mode").is(':checked')))) {
+                    $('#lpagery_pagestatus').html("Created <b>" + index + "</b> of <b>" + data.length + "</b> Pages")
+                    if (index === (data.length - 1) || (($("#lpagery_preview-mode").is(':checked')))) {
                         uploadFinished()
                         var ajaxDataPostType = {
                             "action": 'lpagery_get_post_type',
-                            "post_id": $('#template_path').val(),
+                            "post_id": $('#lpagery_template_path').val(),
                             "_ajax_nonce": lpagery_ajax_object_modal.nonce
                         };
                         jQuery.ajax({
@@ -126,7 +126,7 @@ jQuery(function ($) {
                             "url": lpagery_ajax_object_modal.ajax_url,
                             "data": ajaxDataPostType,
                             "success": function (response) {
-                                $('#created_page_link').prop('href', 'edit.php?post_type=' + response + '&orderby=date&order=desc')
+                                $('#lpagery_created_page_link').prop('href', 'edit.php?post_type=' + response + '&orderby=date&order=desc')
                             }
                         });
                         return;
@@ -143,20 +143,20 @@ jQuery(function ($) {
 
         function uploadFinished() {
             finished = true;
-            $('#pagestatus').hide()
-            $('#error-area').hide();
-            $.lpageryToggleRotating($('#accept'), false);
-            jQuery('#fadeout').fadeTo(700, 0.2);
+            $('#lpagery_pagestatus').hide()
+            $('#lpagery_error-area').hide();
+            $.lpageryToggleRotating($('#lpagery_accept'), false);
+            $('#lpagery_fadeout').fadeTo(700, 0.2);
             $(".check-center").hide();
             $('.check-center').show();
-            jQuery('#fadeout').css({pointerEvents: "none"})
+            $('#lpagery_fadeout').css({pointerEvents: "none"})
         }
 
-        $('#closeModal a').on('click', function () {
+        $('#lpagery_closeModal a').on('click', function () {
             $.modal.close();
         });
 
-        $('#cancel').on('click', function (e) {
+        $('#lpagery_cancel').on('click', function (e) {
             canceled = true;
             $.modal.close();
         })
@@ -219,7 +219,7 @@ jQuery(function ($) {
                                 let lpagery_row_id = row_item.lpagery_row_id;
                                 let image_data_cache = image_data_cache_container[headerValue]
                                 if (image_data_cache == null || image_data_cache.length === 0) {
-                                    let data = $("#page_generation_grid").jsGrid("option", "data");
+                                    let data = $("#lpagery_page_generation_grid").jsGrid("option", "data");
                                     let prepared_data = data.map(element => prepare_grid_data(headers, element));
                                     image_data_cache = get_image_url_data(headerValue, (prepared_data));
                                     image_data_cache_container[headerValue] = image_data_cache;
@@ -271,7 +271,7 @@ jQuery(function ($) {
 
                         "type": "text",
                         insertTemplate: function () {
-                            let data = $("#page_generation_grid").jsGrid("option", "data");
+                            let data = $("#lpagery_page_generation_grid").jsGrid("option", "data");
 
                             var $result = jsGrid.fields.text.prototype.insertTemplate.call(this); // original input
 
@@ -315,22 +315,22 @@ jQuery(function ($) {
                 row_index++;
                 return element
             });
-            jQuery('#fadeout').css({pointerEvents: ""})
+            $('#lpagery_fadeout').css({pointerEvents: ""})
 
-            $('#error-area').hide();
-            $('#pagestatus').html('');
-            $('#pagestatus').show()
+            $('#lpagery_error-area').hide();
+            $('#lpagery_pagestatus').html('');
+            $('#lpagery_pagestatus').show()
 
             $(".check-center").hide();
-            $('#fadeout').css('opacity', '')
-            $.lpageryToggleRotating($('#next'), false)
-            $.lpageryToggleRotating($('#accept'), false)
+            $('#lpagery_fadeout').css('opacity', '')
+            $.lpageryToggleRotating($('#lpagery_next'), false)
+            $.lpageryToggleRotating($('#lpagery_accept'), false)
 
             if (!lpagery_ajax_object_modal.is_free_plan) {
                 headersFields.push({type: "control"});
             }
 
-            $("#page_generation_grid").jsGrid({
+            $("#lpagery_page_generation_grid").jsGrid({
                     width: "100%",
                     height: "450px",
 
@@ -350,7 +350,7 @@ jQuery(function ($) {
             );
 
 
-            $('#confirmModal').modal({
+            $('#lpagery_confirmModal').modal({
                 escapeClose: false,
                 clickClose: false,
                 showClose: false
@@ -364,7 +364,7 @@ jQuery(function ($) {
                     showBullets: false,
 
                     steps: [{
-                        element: document.querySelector('#page_generation_grid'),
+                        element: document.querySelector('#lpagery_page_generation_grid'),
                         title: 'Check all pages that will be created',
                         intro: 'Every row represents one created page. In the first row you can see all placeholders that are created and can be used on your page',
                         position: 'bottom',
@@ -373,7 +373,7 @@ jQuery(function ($) {
 
                         {
 
-                            element: document.querySelector('#accept'),
+                            element: document.querySelector('#lpagery_accept'),
                             title: 'Create the pages',
                             intro: 'When you are done with any adjustments, click the button and all pages will be created',
                             position: 'bottom',
@@ -387,12 +387,12 @@ jQuery(function ($) {
         }
 
         function onError(...errors) {
-            $('#pagestatus').hide();
-            $('#error-area').show();
-            $.lpageryToggleRotating($('#accept'), false);
+            $('#lpagery_pagestatus').hide();
+            $('#lpagery_error-area').show();
+            $.lpageryToggleRotating($('#lpagery_accept'), false);
             canceled = true;
             let errorsString = errors.map(s => '\n' + s).toString();
-            $('#error-content').html(errorsString)
+            $('#lpagery_error-content').html(errorsString)
         }
 
         function isImageColumn(name) {

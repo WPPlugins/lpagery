@@ -1,5 +1,5 @@
 <div class="Main" data-title="Get Pro">
-	<div id="template-section">
+	<div id="lpagery_template-section">
 		<div class="template-path-section">
 			<div class="lpagery-pro-block">
 

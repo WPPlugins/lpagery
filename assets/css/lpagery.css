@@ -8,7 +8,7 @@
     width: 50%;
 }
 
-.lpagery-container #google-sheet-column {
+.lpagery-container #lpagery_google-sheet-column {
     margin-top: -40px;
 }
 
@@ -129,11 +129,11 @@
     background: linear-gradient(45deg, #3242D7DB 0%, #3242D7DB 100%);
 }
 
-.lpagery-container #modeRadio {
+.lpagery-container #lpagery_modeRadio {
     padding-top: 10px;
 }
 
-.lpagery-container #modecsv {
+.lpagery-container #lpagery_modecsv {
     padding-top: 15px;
     font-size: 15px;
 }
@@ -143,11 +143,11 @@
     margin-left: 5px;
 }
 
-.lpagery-container #upload_csv {
+.lpagery-container #lpagery_upload_csv {
     padding-top: 10px;
 }
 
-.lpagery-container #radio-buttons {
+.lpagery-container #lpagery_radio-buttons {
     font-size: 16px;
 }
 
@@ -201,12 +201,12 @@
     height: 48px;
 }
 
-.lpagery-container #slug {
+.lpagery-container #lpagery_slug {
     height: 50px;
     width: 450px;
 }
 
-.lpagery-container #slug::placeholder {
+.lpagery-container #lpagery_slug::placeholder {
     opacity: 0.8;
     padding-left: 10px;
 }
@@ -215,7 +215,7 @@
     margin: 35px 0 15px 0;
 }
 
-.lpagery-container #csv_template {
+.lpagery-container #lpagery_csv_template {
     font-size: 14px;
 }
 
@@ -326,19 +326,19 @@
     text-decoration: underline;
 }
 
-.lpagery-container #categories {
+.lpagery-container #lpagery_categories {
     width: 180px;
 }
 
-.lpagery-container #template-section {
+.lpagery-container #lpagery_template-section {
     margin-bottom: 35px;
 }
 
-.lpagery-container #parent-section {
+.lpagery-container #lpagery_parent-section {
     margin-bottom: 35px;
 }
 
-.lpagery-container #input-heading {
+.lpagery-container #lpagery_input-heading {
     font-size: 15px;
     font-weight: 600;
     margin-bottom: 20px;
@@ -412,14 +412,14 @@
     display: flex;
 }
 
-.lpagery-container .Menu #logo {
+.lpagery-container .Menu #lpagery_logo {
     display: inline;
     margin-right: 300px;
     width: auto;
     max-width: 200px;
 }
 
-.lpagery-container #modecsv {
+.lpagery-container #lpagery_modecsv {
     margin-top: 15px;
     margin-bottom: 15px;
 }
@@ -470,12 +470,12 @@
     font-family: 'lato', sans-serif;
 }
 
-.modal #column-modal {
+.modal #lpagery_column-modal {
     text-align: end;
     margin-top: 25px;
 }
 
-.modal #columnnamesubmit {
+.modal #lpagery_columnnamesubmit {
     border-radius: 5px;
     font-size: 15px;
     padding: 5px 10px 5px 10px;
@@ -486,7 +486,7 @@
     background-color: white;
 }
 
-.modal #columnnamesubmit:hover {
+.modal #lpagery_columnnamesubmit:hover {
     cursor: pointer;
 }
 
@@ -596,16 +596,16 @@
 }
 
 
-.lpagery-container #status-section {
+.lpagery-container #lpagery_status-section {
     margin-top: 35px;
 }
 
-.lpagery-container #google_sheet_url {
+.lpagery-container #lpagery_google_sheet_url {
     margin-top: 15px;
     border-radius: 0;
 }
 
-.lpagery-container #post_status {
+.lpagery-container #lpagery_post_status {
     margin-top: 5px;
     margin-bottom: 5px;
     width: 450px;
@@ -619,11 +619,11 @@
     margin-top: 15px;
 }
 
-.lpagery-container #category-section {
+.lpagery-container #lpagery_category-section {
     margin-top: 35px;
 }
 
-.lpagery-container #tags-section {
+.lpagery-container #lpagery_tags-section {
     margin-top: 35px;
 }
 
@@ -802,7 +802,7 @@
     pointer-events: none;
 }
 
-#close-modal {
+#lpagery_close-modal {
     margin-left: 10px
 }
 
@@ -913,7 +913,7 @@
     margin-left: 25%;
 }
 
-.lpagery-container #pro-link p {
+.lpagery-container #lpagery_pro-link p {
     margin-bottom: 25px !important;
 }
 
@@ -937,7 +937,7 @@
     background: #c56d4a;
 }
 
-.lpagery-container #pro_container .sidebar {
+.lpagery-container #lpagery_pro_container .sidebar {
     display: none !important;
 }
 
@@ -961,15 +961,15 @@
     display: flex;
 }
 
-.lpagery-container .input-type-wrapper #csv {
+.lpagery-container .input-type-wrapper #lpagery_csv {
     margin-right: 40px;
 }
 
-.lpagery-container .input-type-wrapper #radius {
+.lpagery-container .input-type-wrapper #lpagery_radius {
     margin-right: 40px;
 }
 
-.lpagery-container #drop_zone {
+.lpagery-container #lpagery_drop_zone {
     /*  border: 2px dotted #cdcdcd;
     margin-top: 50px;
     padding: 5px;
@@ -1047,7 +1047,7 @@
     display: none;
 }
 
-.lpagery-container #settings_container .select-label {
+.lpagery-container #lpagery_settings_container .select-label {
     margin-bottom: 10px;
 }
 

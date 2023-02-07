@@ -1,9 +1,9 @@
 <div class="Main" data-title="Settings">
-    <div id="settings_container">
+    <div id="lpagery_settings_container">
 
         <div license="extended" class="license-needed">
 
-            <div id="spintax-setting-section" class="settings-area">
+            <div id="lpagery_spintax-setting-section" class="settings-area">
 
                 <label class="select-label settings-element">Spintax
                     <div class="tooltip">?
@@ -15,7 +15,7 @@
                 </label>
 
                 <label class="switch">
-                    <input class="lpagery-settings-input" type="checkbox" id="spintax-enabled" name="spintax-enabled">
+                    <input class="lpagery-settings-input" type="checkbox" id="lpagery_spintax-enabled" name="spintax-enabled">
                     <span class="slider round"></span>
                 </label>
                     <img style="width: 40px" class="img-pro"
@@ -27,7 +27,7 @@ echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
             </div>
 
 
-            <div id="image-processing-setting-section" class="settings-area">
+            <div id="lpagery_image-processing-setting-section" class="settings-area">
 
                 <label class="select-label settings-element">Image Processing (Beta)
                     <div class="tooltip">?
@@ -40,7 +40,7 @@ echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
 
                 <label class="switch">
 
-                    <input class="lpagery-settings-input" type="checkbox" id="image-processing-enabled"
+                    <input class="lpagery-settings-input" type="checkbox" id="lpagery_image-processing-enabled"
                            name="image-processing-enabled">
                     <span class="slider round"></span>
 
@@ -54,7 +54,7 @@ echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
 
             </div>
 
-            <div id="spintax-setting-section" class="settings-area">
+            <div id="lpagery_spintax-setting-section" class="settings-area">
                 <label for="custom_post_types" class="select-label">Select Custom Post Types
                     <div class="tooltip">?
                         <span class="tooltiptext">Choose, which custom post types you want to be able to use as a template page. <b>Only hierarchical post types are supported </b></span>
@@ -63,7 +63,7 @@ echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
 
 
                 <select class="js-example-basic-multiple lpagery-settings-input" name="custom_post_types"
-                        id="custom_post_types"
+                        id="lpagery_custom_post_types"
                         style="margin-bottom: 20px" multiple="multiple">
                     <?php 
 $post_types = LPagerySettingsController::lpagery_get_post_types();
@@ -84,7 +84,7 @@ foreach ( $post_types as $type ) {
 
             <?php 
 ?>
-            <button type="button" value="Save Settings" class="lpagery-button" name="save_settings" id="save_settings"
+            <button type="button" value="Save Settings" class="lpagery-button" name="save_settings" id="lpagery_save_settings"
                     disabled>
                 <span class="button__text">Save Settings</span>
             </button>

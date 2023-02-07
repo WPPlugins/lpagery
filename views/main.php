@@ -7,15 +7,15 @@
             <row>
                 <div class="column">
                     <img src="<?php echo  plugin_dir_url(dirname( __FILE__ )) . '/../assets/img/LP_Logo_horizontal_2022_RZ.png'; ?>"
-                         width="250px" height="auto" id="logo">
+                         width="250px" height="auto" id="lpagery_logo">
                 </div>
                 <div class="column">
                     <nav class="tabs">
                         <div class="selector"></div>
-                        <a href="#dashboard" class="active" id="anchor_dashboard"><i class="fas fa-copy"> </i>Dashboard</a>
-                        <a href="#settings" id="anchor_settings"><i class="fas fa-wrench"></i>Settings</a>
+                        <a href="#dashboard" class="active" id="lpagery_anchor_dashboard"><i class="fas fa-copy"> </i>Dashboard</a>
+                        <a href="#settings" id="lpagery_anchor_settings"><i class="fas fa-wrench"></i>Settings</a>
 						<?php if ( lpagery_fs()->is_free_plan() ): ?>
-                            <a href="#" id="anchor_pro"><i class="fas fa-bolt" id="anchor_pro"></i>Go Pro!</a>
+                            <a href="#" id="lpagery_anchor_pro"><i class="fas fa-bolt" id="lpagery_anchor_pro"></i>Go Pro!</a>
 						<?php endif; ?>
                     </nav>
                 </div>
@@ -25,15 +25,15 @@
 
 
     <main>
-        <section id="dashboard_container">
+        <section id="lpagery_dashboard_container">
 
 			<?php include_once( 'dashboard.php' ); ?>
         </section>
-        <section id="settings_container" hidden>
+        <section id="lpagery_settings_container" hidden>
 			<?php include_once( 'settings.php' ); ?>
         </section>
 
-        <section id="pro_container" hidden>
+        <section id="lpagery_pro_container" hidden>
 			<?php include_once( 'purchase_pro.php' ); ?>
         </section>
     </main>

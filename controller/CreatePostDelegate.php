@@ -18,7 +18,6 @@ class LPageryCreatePostDelegate
             throw new Exception( "TEMPLATE PATH EMPTY" );
         }
         $data = $post['data'];
-        $data = urldecode( $data );
         $json_decode = LPagerySubstitutionDataPreparator::prepare_data( $data );
         $page = get_post( $templatePath );
         $categories = array();
@@ -35,6 +34,7 @@ class LPageryCreatePostDelegate
         $params = array(
             "keys"                     => $keys,
             "values"                   => $values,
+            "author_id"                => LPagerySettingsController::lpagery_get_author_id(),
             "spintax_enabled"          => LPagerySettingsController::lpagery_get_spintax_enabled(),
             "image_processing_enabled" => LPagerySettingsController::lpagery_get_image_processing_enabled(),
         );

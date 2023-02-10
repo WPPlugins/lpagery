@@ -32,8 +32,9 @@ jQuery(function ($) {
             let not_found_images = $("#lpagery_page_generation_grid").find("img.lpagery_img_not_found").length;
             if (not_found_images > 0) {
                 $('#lpagery_img_not_found_count').text(not_found_images)
-                $('#lpagery_img_not_found_modal').modal({
-                    closeExisting: false
+                $('#lpagery_img_not_found_modal').lpagery_modal({
+                    closeExisting: false,
+                    showClose: false
                 });
                 return true;
             }
@@ -41,31 +42,35 @@ jQuery(function ($) {
         }
 
         $('#lpagery_accept_img_not_found').on('click', function () {
-            $.modal.close();
+            $.lpagery_modal.close();
             start_creation();
         })
 
         $('#lpagery_cancel_img_not_found').on('click', function () {
-            $.modal.close();
+            $.lpagery_modal.close();
         })
 
-        function prepare_grid_data(fields, element) {
+    function prepare_data_element(element) {
+        let filtered_element = {};
+        for (const [key, value] of Object.entries(element)) {
+            let filtered_key = String(key).replaceAll("\u2024", ".")
+            filtered_key = filtered_key.replace(/(\r\n|\n|\r)/gm, "");
+            let filtered_value = String(value).replace(/(\r\n|\n|\r)/gm, "");
+            filtered_value = encodeURI(filtered_value);
+            filtered_element[filtered_key] = filtered_value;
+        }
+        return (filtered_element);
+    }
+
+    function prepare_grid_data(fields, element) {
             fields.forEach(field => {
                 if (!element[field.name]) {
                     element[field.name] = ""
                 }
             })
-            let filtered_element = {};
 
-            for (const [key, value] of Object.entries(element)) {
-                let filtered_key = String(key).replaceAll("\u2024", ".")
-                filtered_key = filtered_key.replace(/(\r\n|\n|\r)/gm, "");
-                let filtered_value = String(value).replace(/(\r\n|\n|\r)/gm, "");
-                filtered_value = encodeURI(filtered_value);
-                filtered_element[filtered_key] = filtered_value;
-            }
-            return (filtered_element);
-        }
+        return prepare_data_element(element);
+    }
 
         function createPage(data, index) {
             if (canceled) {
@@ -153,12 +158,12 @@ jQuery(function ($) {
         }
 
         $('#lpagery_closeModal a').on('click', function () {
-            $.modal.close();
+            $.lpagery_modal.close();
         });
 
         $('#lpagery_cancel').on('click', function (e) {
             canceled = true;
-            $.modal.close();
+            $.lpagery_modal.close();
         })
 
         $.lpageryGetHeaders = function getHeaders(headers) {
@@ -178,6 +183,10 @@ jQuery(function ($) {
             var image_processing_enabled = parsed.image_processing;
 
             function get_image_url_data(header_value, data) {
+                if(data) {
+                    console.log(data);
+                    data = data.map(element => prepare_data_element(element))
+                }
                 var ajaxData = {
                     "action": 'lpagery_get_image_urls',
                     "header_name": encodeURIComponent(header_value),
@@ -350,7 +359,7 @@ jQuery(function ($) {
             );
 
 
-            $('#lpagery_confirmModal').modal({
+            $('#lpagery_confirmModal').lpagery_modal({
                 escapeClose: false,
                 clickClose: false,
                 showClose: false

@@ -17,6 +17,7 @@ class LPageryPageCreator
         $replaced_slug = LPagerySubstitutionHandler::lpagery_substitute($params, $slug);
         $replaced_excerpt = LPagerySubstitutionHandler::lpagery_substitute($params, $post->post_excerpt);
 
+        $author_id = $params["author_id"];
 
         $new_post = [
             'post_content' => $replaced,
@@ -30,7 +31,8 @@ class LPageryPageCreator
             'post_name' => $replaced_slug != null ? $replaced_slug : null,
             'post_parent' => $parentId != null ? $parentId : null,
             'post_mime_type' => $post->post_mime_type,
-            'post_status' => $status
+            'post_status' => $status,
+            'post_author' => $author_id
         ];
         $post_id = wp_insert_post($new_post);
         wp_set_post_categories($post_id, $categories);

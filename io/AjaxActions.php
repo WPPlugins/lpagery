@@ -58,9 +58,15 @@ function lpagery_save_settings()
     $settings = LPageryUtils::lpagery_sanitize_object( $_POST['settings'] );
     $spintax_enabled = rest_sanitize_boolean( $settings['spintax'] );
     $image_processing_enabled = rest_sanitize_boolean( $settings['image_processing'] );
+    $author_id = intval( $settings['author_id'] );
     $custom_post_types = $settings['custom_post_types'];
     $custom_post_types = ( isset( $custom_post_types ) ? array_map( 'sanitize_text_field', $custom_post_types ) : array() );
-    LPagerySettingsController::lpagery_save_settings( $spintax_enabled, $custom_post_types, $image_processing_enabled );
+    LPagerySettingsController::lpagery_save_settings(
+        $spintax_enabled,
+        $custom_post_types,
+        $image_processing_enabled,
+        $author_id
+    );
     wp_die();
 }
 

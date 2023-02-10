@@ -100,7 +100,8 @@ jQuery(function ($) {
     });
 
 
-    $('.page-select').select2({
+    $('.js-example-basic-single').select2();
+    $('#lpagery_template_path, #lpagery_parent_path').select2({
         ajax: {
             url: lpagery_ajax_object_root.ajax_url,
             data: function (params) {
@@ -166,7 +167,7 @@ jQuery(function ($) {
 
     function handleError(e) {
         console.log(e);
-        $.modal.close();
+        $.lpagery_modal.close();
         $.lpageryToggleRotating($('#lpagery_next'), false)
         $('#lpagery_error_span').show();
     }

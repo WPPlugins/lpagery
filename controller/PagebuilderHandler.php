@@ -4,6 +4,9 @@ require_once "SubstitutionHandler.php";
 class LPageryPagebuilderHandler {
 	public static function lpagery_handle_pagebuilder( $sourcePostId, $targetPostId, $params) {
 		$post_meta_keys = get_post_custom_keys( $sourcePostId );
+		if($post_meta_keys == null) {
+			return;
+		}
 		if ( in_array( '_elementor_version', $post_meta_keys ) ) {
 			self::lpagery_handle_elementor( $sourcePostId, $targetPostId, $params );
 		}

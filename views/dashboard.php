@@ -7,7 +7,7 @@
         <div id="lpagery_template-section">
             <div class="template-path-section">
 
-                <label for="template_path" class="select-label">1. Select Template Page*
+                <label for="lpagery_template_path" class="select-label">1. Select Template Page*
                     <div class="tooltip">?
                         <span class="tooltiptext">Need help to set up your Template Page? <a
                                     href="https://lpagery.io/docs/create-a-template-page/">Click here</a></span>
@@ -26,7 +26,7 @@ echo  esc_attr( __( 'Select page' ) ) ;
             </div>
         </div>
         <div id="lpagery_parent-section" class="license-needed" license="extended">
-            <label for="parent_path" class="select-label">2. Select Parent Page <span class="optional">(optional)</span>
+            <label for="lpagery_parent_path" class="select-label">2. Select Parent Page <span class="optional">(optional)</span>
                 <div class="tooltip">?
                     <span class="tooltiptext">This will add a parent page to the created pages and also will add the URI of the parent page to the URI of the created pages.</span>
                 </div>
@@ -44,7 +44,7 @@ echo  esc_attr( __( 'Select page' ) ) ;
         </div>
 
         <div license="extended" id="lpagery_slug-section" class="license-needed">
-            <label for="slug" class="select-label">3. Set URI slug*
+            <label for="lpagery_slug" class="select-label">3. Set URI slug*
                 <div class="tooltip">?
                     <span class="tooltiptext">Slashes will be added according to your permalink settings. For more on this check out our tutorial on slugs: <a
                                 href="https://lpagery.io/docs/edit-the-permalink-structure-of-the-generated-pages/">Click here</a></span>
@@ -59,7 +59,7 @@ echo  esc_attr( __( 'Select page' ) ) ;
 
 
         <div license="extended" id="lpagery_category-section" class="license-needed">
-            <label for="categories" class="select-label">4. Select Categories <span class="optional">(optional)</span>
+            <label for="lpagery_categories" class="select-label">4. Select Categories <span class="optional">(optional)</span>
 
             </label>
 
@@ -89,7 +89,7 @@ foreach ( $categories as $category ) {
         </div>
 
         <div license="extended" id="lpagery_tags-section" class="license-needed">
-            <label for="tags" class="select-label">5. Select Tags <span class="optional">(optional)</span>
+            <label for="lpagery_tags" class="select-label">5. Select Tags <span class="optional">(optional)</span>
 
             </label>
 
@@ -119,14 +119,14 @@ foreach ( $tags as $tag ) {
         </div>
 
         <div license="extended" id="lpagery_status-section" class="license-needed">
-            <label for="post_status" class="select-label">6. Select Page Status
+            <label for="lpagery_post_status" class="select-label">6. Select Page Status
                 <div class="tooltip">?
                     <span class="tooltiptext">Specify which status the created pages should have</span>
                 </div>
             </label>
 
 
-            <select name="post_status" id="lpagery_post_status">
+            <select name="post_status" id="lpagery_post_status" class="js-example-basic-single">
                 <option value="publish" selected>
                     Published
                 </option>

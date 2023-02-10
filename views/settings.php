@@ -21,7 +21,7 @@
                     <img style="width: 40px" class="img-pro"
                          src="<?php 
 echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
-?>">
+?>" alt="pro-image">
 
 
             </div>
@@ -50,14 +50,14 @@ echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
                 <img style="width: 40px" class="img-pro"
                      src="<?php 
 echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
-?>">
+?>" alt="pro-image">
 
             </div>
 
             <div id="lpagery_spintax-setting-section" class="settings-area">
-                <label for="custom_post_types" class="select-label">Select Custom Post Types
+                <label for="lpagery_custom_post_types" class="select-label">Select Custom Post Types
                     <div class="tooltip">?
-                        <span class="tooltiptext">Choose, which custom post types you want to be able to use as a template page. <b>Only hierarchical post types are supported </b></span>
+                        <span class="tooltiptext">Choose, which custom post types you want to be able to use as a template page. </span>
                     </div>
                 </label>
 
@@ -75,6 +75,30 @@ $allowed_html = array(
 foreach ( $post_types as $type ) {
     $option = '<option value="' . esc_html( $type ) . '">';
     $option .= esc_html( $type );
+    $option .= '</option>';
+    echo  wp_kses( $option, $allowed_html ) ;
+}
+?>
+                </select><br>
+            </div>
+
+
+            <div id="lpagery_user-setting-section" class="settings-area">
+                <label for="lpagery_author_settings" class="select-label">Select Author
+                    <div class="tooltip">?
+                        <span class="tooltiptext">Choose, which user should be assigned as author to the created pages</span>
+                    </div>
+                </label>
+
+
+                <select class="js-example-basic-single lpagery-settings-input" name="lpagery_author_settings"
+                        id="lpagery_author_settings"
+                        style="margin-bottom: 20px">
+                    <?php 
+$users = get_users();
+foreach ( $users as $user ) {
+    $option = '<option value="' . esc_html( $user->ID ) . '">';
+    $option .= esc_html( $user->display_name . " (" . $user->user_email . ")" );
     $option .= '</option>';
     echo  wp_kses( $option, $allowed_html ) ;
 }

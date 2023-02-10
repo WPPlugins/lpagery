@@ -4,7 +4,7 @@ Tags: landing page, page generator, bulk page, seo, local
 Requires at least: 5.0.2
 Tested up to: 6.1.1
 Requires PHP: 7.2
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,11 @@ If you own a business with your customers in a local area (e.g. Stores, Handyman
 Absolutly not! We designed LPagery to be easy to use. And if you encoutner any issues feel free to contact us and we will help you with your problem! 
 
 == Changelog ==
+
+= 1.1.2 - 2023-02-10 =
+* Feat: Allow to modify the author in the settings section
+* Fix: urldecode data correctly to allow quotes passed
+* Fix: sanitize file after creating the image names
 
 = 1.1.1 - 2023-02-07 =
 * Fix: unique ids for HTML elements

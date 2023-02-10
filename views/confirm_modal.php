@@ -17,7 +17,7 @@
 			<span class="button__text">Cancel</span>
 		</button>
             <div>
-                <label for="preview-mode">Preview (Only the first page will be created)</label>
+                <label for="lpagery_preview-mode">Preview (Only the first page will be created)</label>
                 <input type="checkbox" id="lpagery_preview-mode" name="preview-mode" style="margin-right: 10px">
                 <button type="button" value="Accept" class="lpagery-button" name="accept" id="lpagery_accept">
                     <span class="button__text">Create Pages</span>

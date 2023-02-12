@@ -35,26 +35,26 @@ class LPagerySubstitutionHandler
                         );
                     }
                 }
-            }
-            
-            $content = str_ireplace( $keys, $values, $content );
-            $content = self::fix_newlines( $content );
-            $content = self::handle_spintax( $params, $content );
-            if ( self::is_HTML( $content ) ) {
-                foreach ( $keys as $index => $key ) {
-                    $replaced_key = str_replace( array( "{", "}" ), "", $key );
-                    if ( empty($replaced_key) ) {
-                        continue;
-                    }
+                $content = str_ireplace( $keys, $values, $content );
+                $content = self::fix_newlines( $content );
+                $content = self::handle_spintax( $params, $content );
+                if ( self::is_HTML( $content ) ) {
+                    foreach ( $keys as $index => $key ) {
+                        $replaced_key = str_replace( array( "{", "}" ), "", $key );
+                        if ( empty($replaced_key) ) {
+                            continue;
+                        }
+                        
+                        if ( str_contains( $content, $replaced_key ) ) {
+                            $pattern = "/{(<.*" . $replaced_key . ".*>)\\}/";
+                            $replacement = $values[$index];
+                            $content = preg_replace( $pattern, $replacement, $content );
+                        }
                     
-                    if ( str_contains( $content, $replaced_key ) ) {
-                        $pattern = "/{(<.*" . $replaced_key . ".*>)\\}/";
-                        $replacement = $values[$index];
-                        $content = preg_replace( $pattern, $replacement, $content );
                     }
-                
                 }
             }
+            
             $content = self::replace_attachment_ids( $content, $source_attachment_ids, $target_attachment_ids );
         }
         
@@ -138,6 +138,7 @@ class LPagerySubstitutionHandler
      * @param $content
      * @param $source_attachment_ids
      * @param $target_attachment_ids
+     *
      * @return mixed
      */
     private static function replace_attachment_ids( $content, $source_attachment_ids, $target_attachment_ids )

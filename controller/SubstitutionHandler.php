@@ -85,6 +85,9 @@ class LPagerySubstitutionHandler
     )
     {
         $dom = new DomDocument();
+        if ( !fs_starts_with( $content, "<?xml encoding" ) ) {
+            $content = '<?xml encoding="utf-8" ?>' . $content;
+        }
         $dom->loadHTML( $content, LIBXML_HTML_NODEFDTD | LIBXML_HTML_NOIMPLIED );
         $images = $dom->getElementsByTagName( "img" );
         foreach ( $images as $image ) {

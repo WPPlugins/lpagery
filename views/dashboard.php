@@ -53,7 +53,7 @@ echo  esc_attr( __( 'Select page' ) ) ;
 
             <input type="text" class="labels" id="lpagery_slug" name="slug" size="25"
                    placeholder="e.g. my-cool-page-in-{city}" required>
-            <span id="lpagery_slug_disabled" hidden>The URI will be ignored if the permalink structure of your site is set to "plain".</span>
+            <span id="lpagery_slug_disabled" hidden>Permalink structure is set to "plain". Slug will be ignored</span>
             <span id="lpagery_slug_preview"></span>
         </div>
 

@@ -184,6 +184,13 @@ jQuery(function ($) {
                     console.log("invalid csv")
                 }
                 var delimiter = delimiters[0];
+
+                let valid_csv = validateCSV(csvContent, delimiter);
+                if(!valid_csv || !delimiter) {
+                    $('#lpagery_csv_invalid').show()
+                    $.lpageryToggleRotating($('#lpagery_next'), false)
+                    return;
+                }
                 var lines = csvContent.split('\n');
                 var headers = lines[0];
                 let headersFields = $.lpageryGetHeaders(headers.split(delimiter));
@@ -225,6 +232,9 @@ jQuery(function ($) {
 
     $('#lpagery_next').on('click', function () {
         $('#lpagery_error_span').hide();
+        $('#lpagery_form_invalid').hide();
+        $('#lpagery_csv_invalid').hide();
+
         try {
 
             let lpageryForm = $('#lpagery_form');
@@ -451,6 +461,26 @@ jQuery(function ($) {
         $('.license-needed').find($('.select2-selection__arrow')).remove()
     } else {
         $('.img-pro').remove();
+    }
+
+    function validateCSV(csv, delimiter) {
+        // split the CSV into rows
+        const rows = csv.split('\n');
+
+        // check that all rows have the same number of columns
+        const expectedNumColumns = rows[0].split(delimiter).length;
+        for (let i = 1; i < rows.length; i++) {
+            const numColumns = rows[i].split(delimiter).length;
+            if (numColumns !== expectedNumColumns) {
+                return false;
+            }
+        }
+
+        // additional rules could be added here, such as checking that certain columns
+        // have valid data or that certain rows meet specific criteria
+
+        // if all rules pass, the CSV is considered valid
+        return true;
     }
 });
 

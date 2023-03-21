@@ -320,10 +320,19 @@ jQuery(function ($) {
             image_data_cache_container = [];
             let row_index = 0;
             data = data.map(element => {
+                Object.keys(element).forEach(key => {
+                    if(key.includes(".")) {
+                        let replaced_key = (key.replaceAll(".", "\u2024"))
+                        let tmp = element[key]
+                        delete element[key]
+                        element[replaced_key] = tmp;
+                    }
+                })
                 element.lpagery_row_id = row_index
                 row_index++;
                 return element
             });
+            console.log(data);
             $('#lpagery_fadeout').css({pointerEvents: ""})
 
             $('#lpagery_error-area').hide();

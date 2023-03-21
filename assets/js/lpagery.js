@@ -185,8 +185,7 @@ jQuery(function ($) {
                 }
                 var delimiter = delimiters[0];
 
-                let valid_csv = validateCSV(csvContent, delimiter);
-                if(!valid_csv || !delimiter) {
+                if(!delimiter) {
                     $('#lpagery_csv_invalid').show()
                     $.lpageryToggleRotating($('#lpagery_next'), false)
                     return;
@@ -209,6 +208,9 @@ jQuery(function ($) {
                     }
                     data.push(currentData)
                 }
+                console.log("csv");
+                console.log(headersFields);
+                console.log(data);
                 $.lpageryShowModal(headersFields, data);
             } catch (e) {
                 handleError(e);
@@ -463,24 +465,4 @@ jQuery(function ($) {
         $('.img-pro').remove();
     }
 
-    function validateCSV(csv, delimiter) {
-        // split the CSV into rows
-        const rows = csv.split('\n');
-
-        // check that all rows have the same number of columns
-        const expectedNumColumns = rows[0].split(delimiter).length;
-        for (let i = 1; i < rows.length; i++) {
-            const numColumns = rows[i].split(delimiter).length;
-            if (numColumns !== expectedNumColumns) {
-                return false;
-            }
-        }
-
-        // additional rules could be added here, such as checking that certain columns
-        // have valid data or that certain rows meet specific criteria
-
-        // if all rules pass, the CSV is considered valid
-        return true;
-    }
 });
-

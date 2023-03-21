@@ -18,8 +18,8 @@ class LPagerySubstitutionHandler
         } elseif ( is_array( $content ) ) {
             $content = self::lpagery_substituteArray( $params, (array) $content );
         } else {
-            $source_attachment_ids = $params["source_attachment_ids"];
-            $target_attachment_ids = $params["target_attachment_ids"];
+            $source_attachment_ids = $params["source_attachment_ids"] ?? array();
+            $target_attachment_ids = $params["target_attachment_ids"] ?? array();
             
             if ( is_string( $content ) ) {
                 $keys = $params["keys"];

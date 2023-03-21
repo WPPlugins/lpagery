@@ -2,7 +2,7 @@
 
 require_once "SubstitutionHandler.php";
 
-use Elementor\Core\Documents_Manager;
+use Elementor\Plugin as ElementorPlugin;
 
 class LPageryPagebuilderHandler {
 	public static function lpagery_handle_pagebuilder( $sourcePostId, $targetPostId, $params ) {
@@ -38,8 +38,8 @@ class LPageryPagebuilderHandler {
 			$css_content = LPagerySubstitutionHandler::lpagery_substitute( $params, $css_content );
 			file_put_contents( $elementor_css_path . "post-" . $target_post_id . ".css", $css_content );
 		}
-		if ( class_exists( "Elementor\Core\Documents_Manager" ) ) {
-			$documents_manager = new Documents_Manager();
+		if ( class_exists( "Elementor\Plugin" ) ) {
+			$documents_manager = ElementorPlugin::instance()->documents;
 			$document          = $documents_manager->get( $target_post_id );
 			$document->save( [] );
 		}

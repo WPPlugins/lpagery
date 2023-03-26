@@ -16,7 +16,7 @@ class LPageryDao {
 
 		$prepare_in = self::lpagery_prepare_in( $types );
 		$prepare = $wpdb->prepare(
-			"SELECT ID, post_title FROM $wpdb->posts p where post_title like %s and post_type in ($prepare_in) and post_status = 'publish'", $term
+			"SELECT ID, post_title FROM $wpdb->posts p where post_title like %s and post_type in ($prepare_in) and post_status in ('private', 'publish', 'draft')", $term
 		);
 		return $wpdb->get_results( $prepare );
 	}

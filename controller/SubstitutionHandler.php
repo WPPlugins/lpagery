@@ -46,7 +46,7 @@ class LPagerySubstitutionHandler
                         }
                         
                         if ( str_contains( $content, $replaced_key ) ) {
-                            $pattern = "/{(<.*" . $replaced_key . ".*>)\\}/";
+                            $pattern = "/{(<.*" . $replaced_key . ".*)\\}/";
                             $replacement = $values[$index];
                             $content = preg_replace( $pattern, $replacement, $content );
                         }

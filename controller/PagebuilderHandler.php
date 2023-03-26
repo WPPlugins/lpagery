@@ -31,13 +31,6 @@ class LPageryPagebuilderHandler {
 
 		$elementor_css_path = WP_CONTENT_DIR . "/uploads/elementor/css/";
 		$source_path        = $elementor_css_path . "post-" . $source_post_id . ".css";
-		if ( file_exists( $source_path ) ) {
-			$css_content = file_get_contents( $source_path );
-
-			$css_content = str_replace( ".elementor-" . $source_post_id, ".elementor-" . $target_post_id, $css_content );
-			$css_content = LPagerySubstitutionHandler::lpagery_substitute( $params, $css_content );
-			file_put_contents( $elementor_css_path . "post-" . $target_post_id . ".css", $css_content );
-		}
 		if ( class_exists( "Elementor\Plugin" ) ) {
 			$documents_manager = ElementorPlugin::instance()->documents;
 			$document          = $documents_manager->get( $target_post_id );

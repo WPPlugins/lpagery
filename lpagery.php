@@ -4,7 +4,7 @@
 Plugin Name: LPagery
 Plugin URI: https://lpagery.io/
 Description: Create hundreds or even thousands of landingpages for local businesses, services etc.
-Version: 1.1.8
+Version: 1.1.9
 Author: LPagery
 License: GPLv2 or later
 */
@@ -80,5 +80,12 @@ if ( function_exists( 'lpagery_fs' ) ) {
     {
         include_once plugin_dir_path( __FILE__ ) . 'views/main.php';
     }
-
+    
+    if ( !function_exists( 'str_contains' ) ) {
+        function str_contains( $haystack, $needle )
+        {
+            return '' === $needle || false !== strpos( $haystack, $needle );
+        }
+    
+    }
 }

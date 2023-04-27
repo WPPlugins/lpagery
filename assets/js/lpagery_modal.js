@@ -1,7 +1,18 @@
 jQuery(function ($) {
         var canceled = false;
+        var finished = false;
         var last_index = null;
         var image_data_cache_container = [];
+        const retry_values = new Map();
+        var ram_protection_ignored = false;
+
+        retry_values.set(1, 2000);
+        retry_values.set(2, 5000);
+        retry_values.set(3, 10000);
+        retry_values.set(4, 15000);
+        retry_values.set(5, 20000);
+
+
         $.validator.setDefaults({
             ignore: []
         });
@@ -17,9 +28,13 @@ jQuery(function ($) {
         function start_creation() {
             canceled = false;
             $.lpageryToggleRotating($('#lpagery_accept'), true);
+            $('#lpagery_pagestatus').show();
+            $('#lpagery_error-area').hide();
+            $('#lpagery_pause_error').hide()
+            $('#lpagery_ignore_ram_protection').hide()
             var data = $("#lpagery_page_generation_grid").jsGrid("option", "data");
+            wait_for_ram_if_needed().then(value => createPage(data, 0))
 
-            createPage(data, 0)
         }
 
         $('#lpagery_accept').on('click', function () {
@@ -50,29 +65,29 @@ jQuery(function ($) {
             $.lpagery_modal.close();
         })
 
-    function prepare_data_element(element) {
-        let filtered_element = {};
-        for (const [key, value] of Object.entries(element)) {
-            let filtered_key = String(key).replaceAll("\u2024", ".")
-            filtered_key = filtered_key.replace(/(\r\n|\n|\r)/gm, "");
-            let filtered_value = String(value).replace(/(\r\n|\n|\r)/gm, "");
-            filtered_value = encodeURI(filtered_value);
-            filtered_element[filtered_key] = filtered_value;
+        function prepare_data_element(element) {
+            let filtered_element = {};
+            for (const [key, value] of Object.entries(element)) {
+                let filtered_key = String(key).replaceAll("\u2024", ".")
+                filtered_key = filtered_key.replace(/(\r\n|\n|\r)/gm, "");
+                let filtered_value = String(value).replace(/(\r\n|\n|\r)/gm, "");
+                filtered_value = encodeURI(filtered_value);
+                filtered_element[filtered_key] = filtered_value;
+            }
+            return (filtered_element);
         }
-        return (filtered_element);
-    }
 
-    function prepare_grid_data(fields, element) {
+        function prepare_grid_data(fields, element) {
             fields.forEach(field => {
                 if (!element[field.name]) {
                     element[field.name] = ""
                 }
             })
 
-        return prepare_data_element(element);
-    }
+            return prepare_data_element(element);
+        }
 
-        function createPage(data, index) {
+        function createPage(data, index, retry_count) {
             if (canceled) {
                 return false;
             }
@@ -98,25 +113,45 @@ jQuery(function ($) {
                 "method": "post",
                 "url": lpagery_ajax_object_modal.ajax_url,
                 "data": ajaxData,
-                "error": function (response) {
-                    console.error(response)
-                    console.error(response.responseText)
-                    onError(response.responseText);
+                "error": function (response, textStatus) {
+                    if (!retry_count) {
+                        retry_count = 1
+                    }
+
+                    if (retry_values.get(retry_count)) {
+                        let retry_millis = retry_values.get(retry_count)
+                        $('#lpagery_pause_error').html("Page creation failed with status code " + response.status + ". Retry attempt " + retry_count + "/" + retry_values.size)
+                        $('#lpagery_pause_error').show()
+                        setTimeout(function () {
+                            retry_count++
+                            createPage(data, index, retry_count)
+                        }, retry_millis)
+
+                    } else {
+                        console.error(response)
+                        console.error(response.responseText)
+                        onError("Status : " + textStatus + " " + response.status, response.responseText);
+                    }
+
                 },
                 "success": function (response) {
+                    let parsed;
+                    $('#lpagery_pause_error').hide()
                     try {
-                        let parsed = JSON.parse(response)
+                        parsed = JSON.parse(response)
                         if (!parsed.success) {
                             console.error(parsed.exception)
                             onError(parsed.exception);
                             return;
                         }
+
                     } catch (e) {
                         console.error(e)
                         console.error(response)
                         onError(e, response);
                         return;
                     }
+
 
                     $('#lpagery_pagestatus').html("Created <b>" + index + "</b> of <b>" + data.length + "</b> Pages")
                     if (index === (data.length - 1) || (($("#lpagery_preview-mode").is(':checked')))) {
@@ -136,14 +171,89 @@ jQuery(function ($) {
                         });
                         return;
                     }
+                    if (index > 0 && index % 50 === 0) {
+                        $('#lpagery_pause').show()
+                        setTimeout(function () {
+                            createPage(data, ++index);
+                        }, 5000)
+                    } else {
+                        $('#lpagery_pause').hide()
+                        wait_for_ram_if_needed(parsed.used_memory).then(function () {
+                            createPage(data, ++index);
+                        })
+                    }
 
-                    createPage(data, ++index);
                 }
 
             })
 
-
         }
+
+        function wait_for_ram_if_needed(used_memory) {
+
+            const USAGE_PERCENT_THRESHOLD = 85;
+            const USAGE_PERCENT_THRESHOLD_RETRY = 75;
+            if (used_memory) {
+                if (canceled || finished  || ram_protection_ignored || used_memory.percent < USAGE_PERCENT_THRESHOLD) {
+                    refresh_ram_info(used_memory, false);
+                    return Promise.resolve();
+                }
+                refresh_ram_info(used_memory, true);
+            }
+
+
+            var ajaxData = {
+                "action": 'lpagery_get_ram_usage',
+                "_ajax_nonce": lpagery_ajax_object_modal.nonce
+            };
+
+            return new Promise(function (resolve, reject) {
+                jQuery.ajax({
+                    "method": "get",
+                    "url": lpagery_ajax_object_modal.ajax_url,
+                    "data": ajaxData
+                }).done(function (response) {
+                    let ram_info = JSON.parse(response);
+                    if (ram_info.percent > USAGE_PERCENT_THRESHOLD_RETRY && !ram_protection_ignored) {
+                        refresh_ram_info(ram_info, true);
+                        setTimeout(function () {
+                            resolve(wait_for_ram_if_needed(ram_info));
+                        }, 1000);
+                    } else {
+                        refresh_ram_info(ram_info, false);
+                        resolve();
+                    }
+                }).fail(function (jqXHR, textStatus, errorThrown) {
+                    reject(errorThrown);
+                });
+            });
+        }
+
+
+        function refresh_ram_info(memory_data, exceeded) {
+            if (!memory_data.limit || memory_data.limit <= 0) {
+                $('#lpagery_ram_status').hide()
+                return
+            }
+            $('#lpagery_ram_status').show()
+            let ram_status_value = "Allocated Memory: <br>" +
+                memory_data.pretty_usage + "/" +
+                memory_data.pretty_limit + " (" +
+                memory_data.percent + "%)"
+            if (exceeded && !ram_protection_ignored) {
+                $('#lpagery_ignore_ram_protection').show()
+                ram_status_value += " <br> Waiting for more memory to be deallocated.<br> " +
+                    "If this message persists, consider deactivating plugins which can cause high memory usage or increase memory on this wordpress installation.<br>" +
+                    "This can be done with changing the WP_MEMORY_LIMIT setting. If the error is still appearing, please speak to your hosting provider.<br> <br> You can proceed the creation in clicking the button below. (Not recommended)";
+            }
+
+            $('#lpagery_ram_status').html(ram_status_value)
+        }
+
+        $('#lpagery_ignore_ram_protection').on('click', function () {
+            ram_protection_ignored = true;
+            $(this).hide();
+        })
 
 
         function uploadFinished() {
@@ -183,8 +293,7 @@ jQuery(function ($) {
             var image_processing_enabled = parsed.image_processing;
 
             function get_image_url_data(header_value, data) {
-                if(data) {
-                    console.log(data);
+                if (data) {
                     data = data.map(element => prepare_data_element(element))
                 }
                 var ajaxData = {
@@ -321,7 +430,7 @@ jQuery(function ($) {
             let row_index = 0;
             data = data.map(element => {
                 Object.keys(element).forEach(key => {
-                    if(key.includes(".")) {
+                    if (key.includes(".")) {
                         let replaced_key = (key.replaceAll(".", "\u2024"))
                         let tmp = element[key]
                         delete element[key]
@@ -332,12 +441,17 @@ jQuery(function ($) {
                 row_index++;
                 return element
             });
-            console.log(data);
             $('#lpagery_fadeout').css({pointerEvents: ""})
+            ram_protection_ignored = false;
 
             $('#lpagery_error-area').hide();
             $('#lpagery_pagestatus').html('');
             $('#lpagery_pagestatus').show()
+            $('#lpagery_ram_status').html('');
+            $('#lpagery_ram_status').hide();
+            $('#lpagery_pause').hide()
+            $('#lpagery_pause_error').hide()
+            $('#lpagery_ignore_ram_protection').hide()
 
             $(".check-center").hide();
             $('#lpagery_fadeout').css('opacity', '')

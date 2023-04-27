@@ -6,6 +6,7 @@ require_once plugin_dir_path( __FILE__ ) . '../controller/CustomSanitizer.php';
 require_once plugin_dir_path( __FILE__ ) . '../controller/SettingsController.php';
 require_once plugin_dir_path( __FILE__ ) . '../controller/SubstitutionHandler.php';
 require_once plugin_dir_path( __FILE__ ) . '../utils/Utils.php';
+require_once plugin_dir_path( __FILE__ ) . '../utils/MemoryUtils.php';
 add_action( 'wp_ajax_lpagery_fetch_permalink', 'lpagery_fetch_permalink' );
 function lpagery_fetch_permalink()
 {
@@ -44,9 +45,15 @@ function lpagery_create_posts()
         ) ) );
         wp_die();
     }
+    $memory_usage = array();
+    try {
+        $memory_usage = LPageryMemoryUtils::lpagery_get_memory_usage();
+    } catch ( Throwable $e ) {
+    }
     print_r( json_encode( array(
-        "success"   => true,
-        "post_type" => $post->post_type,
+        "success"     => true,
+        "post_type"   => $post->post_type,
+        "used_memory" => $memory_usage,
     ) ) );
     wp_die();
 }
@@ -105,5 +112,13 @@ function lpagery_get_post_type()
     $post_id = (int) $_GET['post_id'];
     $post = get_post( $post_id );
     echo  esc_html( $post->post_type ) ;
+    wp_die();
+}
+
+add_action( 'wp_ajax_lpagery_get_ram_usage', 'lpagery_get_ram_usage' );
+function lpagery_get_ram_usage()
+{
+    check_ajax_referer( 'lpagery_ajax' );
+    print_r( json_encode( LPageryMemoryUtils::lpagery_get_memory_usage() ) );
     wp_die();
 }

@@ -2,9 +2,9 @@
 Contributors: niklaslindemann, jonaslindemann, freemius
 Tags: landing page, page generator, bulk page, seo, local
 Requires at least: 5.0.2
-Tested up to: 6.1.1
+Tested up to: 6.2
 Requires PHP: 7.2
-Stable tag: 1.1.9
+Stable tag: 1.1.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,11 @@ If you own a business with your customers in a local area (e.g. Stores, Handyman
 Absolutly not! We designed LPagery to be easy to use. And if you encoutner any issues feel free to contact us and we will help you with your problem! 
 
 == Changelog ==
+
+= 1.1.10 - 2023-04-24 =
+* Feat: Check for available RAM to prevent RAM exhaustion at creating pages
+* Feat: Pause at every 50 pages to lower the CPU consumption
+* Feat: Retry if error occurs
 
 = 1.1.9 - 2023-03-28 =
 * Fix: register str_contains if not exist (legacy support)

@@ -5,8 +5,8 @@ class LPageryMemoryUtils {
     public static function lpagery_get_memory_usage() {
         $memory = array();
         $wp_limit = 9999999999999999999999;
-        if (WP_MEMORY_LIMIT) {
-            $wp_limit = self::format_wp_limit(WP_MEMORY_LIMIT);
+        if (WP_MAX_MEMORY_LIMIT) {
+            $wp_limit = self::format_wp_limit(WP_MAX_MEMORY_LIMIT);
         }
         $system_limit =  self::format_wp_limit(ini_get('memory_limit'));
 

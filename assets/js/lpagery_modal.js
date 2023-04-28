@@ -244,7 +244,7 @@ jQuery(function ($) {
                 $('#lpagery_ignore_ram_protection').show()
                 ram_status_value += " <br> Waiting for more memory to be deallocated.<br> " +
                     "If this message persists, consider deactivating plugins which can cause high memory usage or increase memory on this wordpress installation.<br>" +
-                    "This can be done with changing the WP_MEMORY_LIMIT setting. If the error is still appearing, please speak to your hosting provider.<br> <br> You can proceed the creation in clicking the button below. (Not recommended)";
+                    "This can be done with changing the WP_MAX_MEMORY_LIMIT setting. If the error is still appearing, please speak to your hosting provider.<br> <br> You can proceed the creation in clicking the button below. (Not recommended)";
             }
 
             $('#lpagery_ram_status').html(ram_status_value)

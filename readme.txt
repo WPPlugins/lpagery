@@ -4,7 +4,7 @@ Tags: landing page, page generator, bulk page, seo, local
 Requires at least: 5.0.2
 Tested up to: 6.2
 Requires PHP: 7.2
-Stable tag: 1.1.10
+Stable tag: 1.1.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,7 +124,10 @@ Absolutly not! We designed LPagery to be easy to use. And if you encoutner any i
 
 == Changelog ==
 
-= 1.1.10 - 2023-04-24 =
+= 1.1.11 - 2023-04-28 =
+* Fix: Use WP_MAX_MEMORY_LIMIT instead of WP_MEMORY_LIMIT
+
+= 1.1.10 - 2023-04-27 =
 * Feat: Check for available RAM to prevent RAM exhaustion at creating pages
 * Feat: Pause at every 50 pages to lower the CPU consumption
 * Feat: Retry if error occurs

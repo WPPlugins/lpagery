@@ -14,7 +14,8 @@
                         <div class="selector"></div>
                         <a href="#dashboard" class="active" id="lpagery_anchor_dashboard"><i class="fas fa-copy"> </i>Dashboard</a>
                         <a href="#settings" id="lpagery_anchor_settings"><i class="fas fa-wrench"></i>Settings</a>
-						<?php if ( lpagery_fs()->is_free_plan() ): ?>
+                        <a href="#history" id="lpagery_anchor_history"><i class="fa-solid fa-clock-rotate-left"></i>History</a>
+                        <?php if ( lpagery_fs()->is_free_plan() ): ?>
                             <a href="#" id="lpagery_anchor_pro"><i class="fas fa-bolt" id="lpagery_anchor_pro"></i>Go Pro!</a>
 						<?php endif; ?>
                     </nav>
@@ -32,7 +33,9 @@
         <section id="lpagery_settings_container" hidden>
 			<?php include_once( 'settings.php' ); ?>
         </section>
-
+        <section id="lpagery_history_container" hidden>
+		    <?php include_once( 'history.php' ); ?>
+        </section>
         <section id="lpagery_pro_container" hidden>
 			<?php include_once( 'purchase_pro.php' ); ?>
         </section>
@@ -41,4 +44,5 @@
 </div>
 
 <?php include_once( 'confirm_modal.php' ); ?>
+<?php include_once( 'update_modal.php' ); ?>
 </body>

@@ -4,10 +4,12 @@
 Plugin Name: LPagery
 Plugin URI: https://lpagery.io/
 Description: Create hundreds or even thousands of landingpages for local businesses, services etc.
-Version: 1.1.11
+Version: 1.2.0
 Author: LPagery
 License: GPLv2 or later
 */
+require_once plugin_dir_path( __FILE__ ) . '/data/LPageryDao.php';
+require_once plugin_dir_path( __FILE__ ) . '/io/Mapper.php';
 // Create a helper function for easy SDK access.
 if ( !defined( 'ABSPATH' ) ) {
     exit;
@@ -70,6 +72,7 @@ if ( function_exists( 'lpagery_fs' ) ) {
     }
     
     include_once plugin_dir_path( __FILE__ ) . '/io/AjaxActions.php';
+    include_once plugin_dir_path( __FILE__ ) . '/data/LPageryDao.php';
     function lpagery_enqueue_scripts()
     {
         include_once plugin_dir_path( __FILE__ ) . 'includes/Enqueues.php';
@@ -78,7 +81,112 @@ if ( function_exists( 'lpagery_fs' ) ) {
     add_action( 'admin_enqueue_scripts', 'lpagery_enqueue_scripts' );
     function init()
     {
+        LPageryDao::init_db();
         include_once plugin_dir_path( __FILE__ ) . 'views/main.php';
+    }
+    
+    add_filter( 'posts_where', 'lpagery_source_filter' );
+    function lpagery_source_filter( $where )
+    {
+        global  $wpdb ;
+        $table_name_process = $wpdb->prefix . 'lpagery_process';
+        $table_name_process_post = $wpdb->prefix . 'lpagery_process_post';
+        if ( !isset( $_GET['lpagery_process'] ) && !isset( $_GET['lpagery_template'] ) ) {
+            return $where;
+        }
+        
+        if ( isset( $_GET['lpagery_template'] ) ) {
+            $lpagery_template_id = $_GET['lpagery_template'];
+            
+            if ( $lpagery_template_id != '' ) {
+                $lpagery_template_id = intval( $lpagery_template_id );
+                $where .= " AND EXISTS (select pp.id\n                    from {$table_name_process_post} pp\n                             inner join {$table_name_process} p on p.id = pp.lpagery_process_id\n                    where p.post_id = {$lpagery_template_id} and pp.post_id = {$wpdb->posts}.id)";
+                return $where;
+            }
+        
+        } else {
+            $lpagery_process_id = $_GET['lpagery_process'];
+            
+            if ( $lpagery_process_id != '' ) {
+                $lpagery_process_id = intval( $lpagery_process_id );
+                $where .= " AND EXISTS (select pp.id\n                    from {$table_name_process_post} pp\n                          \n                    where pp.lpagery_process_id = {$lpagery_process_id} and pp.post_id = {$wpdb->posts}.id)";
+                return $where;
+            }
+        
+        }
+        
+        return $where;
+    }
+    
+    add_action( 'restrict_manage_posts', 'lpagery_customized_filters' );
+    function lpagery_customized_filters()
+    {
+        ?>
+        <input id="lpagery_reset_filter" class="button" type="button" value="Reset LPagery Filter"
+               style="display: none">
+        <?php 
+    }
+    
+    add_action( 'admin_footer', 'lpagery_add_filter_text_process' );
+    add_action( 'admin_footer', 'lpagery_add_filter_text_template_post' );
+    function lpagery_add_filter_text_process()
+    {
+        if ( !isset( $_GET['lpagery_process'] ) ) {
+            return;
+        }
+        $lpagery_process_id = $_GET['lpagery_process'];
+        $processes = array_map( "LpageryMapper::lpagery_map_process", LPageryDao::lpagery_get_process_by_id( $lpagery_process_id ) );
+        if ( sizeof( $processes ) != 1 ) {
+            return;
+        }
+        $process = $processes[0];
+        $post_id = $process["post_id"];
+        $purpose = $process["display_purpose"];
+        $post_title = get_post( $post_id )->post_title;
+        $permalink = get_permalink( $post_id );
+        
+        if ( $post_title ) {
+            ?>
+            <script>
+                jQuery(function ($) {
+                    let test = $('<span><?php 
+            echo  $purpose ;
+            ?> with Template: <a href=<?php 
+            echo  $permalink ;
+            ?>> <?php 
+            echo  $post_title ;
+            ?><a/></span')
+                    $('<div style="margin-bottom:5px;"></div>').append(test).insertAfter('#wpbody-content .wrap h2:eq(0)');
+                });
+            </script><?php 
+        }
+    
+    }
+    
+    function lpagery_add_filter_text_template_post()
+    {
+        if ( !isset( $_GET['lpagery_template'] ) ) {
+            return;
+        }
+        $lpagery_template_id = $_GET['lpagery_template'];
+        $post = get_post( $lpagery_template_id );
+        $post_title = $post->post_title;
+        $permalink = get_permalink( $post );
+        
+        if ( $post_title ) {
+            ?>
+            <script>
+                jQuery(function ($) {
+                    let test = $('<span>Show all created pages with Template: <a href=<?php 
+            echo  $permalink ;
+            ?>> <?php 
+            echo  $post_title ;
+            ?><a/></span')
+                    $('<div style="margin-bottom:5px;"></div>').append(test).insertAfter('#wpbody-content .wrap h2:eq(0)');
+                });
+            </script><?php 
+        }
+    
     }
     
     if ( !function_exists( 'str_contains' ) ) {

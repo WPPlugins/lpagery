@@ -25,7 +25,7 @@ class LPagerySubstitutionHandler
                 $keys = $params["keys"];
                 $values = $params["values"];
                 if ( self::is_HTML( $content ) ) {
-                    if ( str_contains( $content, "<img" ) && $params["image_processing_enabled"] ) {
+                    if ( str_contains( $content, "<img" ) && $params["image_processing_enabled"] && lpagery_fs()->is_plan_or_trial__premium_only( "extended" ) ) {
                         $content = self::replace_images(
                             $content,
                             $keys,
@@ -36,6 +36,7 @@ class LPagerySubstitutionHandler
                     }
                 }
                 $content = str_ireplace( $keys, $values, $content );
+                $content = self::fix_newlines( $content );
                 $content = self::fix_newlines( $content );
                 $content = self::handle_spintax( $params, $content );
                 if ( self::is_HTML( $content ) ) {

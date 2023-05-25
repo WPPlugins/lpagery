@@ -21,18 +21,18 @@ class LPagerySubstitutionDataPreparator {
 			throw new Exception( "INVALID DATA " . $data );
 		}
 
-		if ( ! is_array( $json_decode[0] ?? null ) ) {
+		if (!is_array($json_decode[0] ?? null ) ) {
 			$json_decode = array_map( 'urldecode', $json_decode );
-			$json_decode = array_map( 'self::lpagery_sanitize_text', $json_decode );
+			$json_decode = array_map( self::class .'::lpagery_sanitize_text', $json_decode );
 		} else {
 			$json_decode = array_map( function ( $element ) {
 				$return_value = array_map( 'urldecode', $element );
-				$return_value = array_map( 'self::lpagery_sanitize_text', $return_value );
+				$return_value = array_map( self::class .'::lpagery_sanitize_text', $return_value );
 
 				return $return_value;
 			}, $json_decode );
 		}
-
+        self::moveElementToIndex($json_decode, "lpagery_id", 0);
 		return $json_decode;
 	}
 
@@ -56,4 +56,18 @@ class LPagerySubstitutionDataPreparator {
 			return false;
 		}
 	}
+    private static function moveElementToIndex(array &$array, $key, $index)
+    {
+        if (!array_key_exists($key, $array)) {
+            return;
+        }
+
+        $value = $array[$key];
+        unset($array[$key]);
+
+        $array = array_slice($array, 0, $index, true) +
+            [$key => $value] +
+            array_slice($array, $index, null, true);
+    }
+
 }

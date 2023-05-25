@@ -2,9 +2,9 @@
 Contributors: niklaslindemann, jonaslindemann, freemius
 Tags: landing page, page generator, bulk page, seo, local
 Requires at least: 5.0.2
-Tested up to: 6.2
+Tested up to: 6.2.2
 Requires PHP: 7.2
-Stable tag: 1.1.11
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -123,6 +123,9 @@ If you own a business with your customers in a local area (e.g. Stores, Handyman
 Absolutly not! We designed LPagery to be easy to use. And if you encoutner any issues feel free to contact us and we will help you with your problem! 
 
 == Changelog ==
+
+= 1.2.0 - 2023-05-25 =
+* Feat: Bulk update and delete created pages
 
 = 1.1.11 - 2023-04-28 =
 * Fix: Use WP_MAX_MEMORY_LIMIT instead of WP_MEMORY_LIMIT

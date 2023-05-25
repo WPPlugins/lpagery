@@ -1,10 +1,25 @@
 <div id="lpagery_confirmModal" class="modal">
-    <div id="lpagery_fadeout">
+    <div class="lpagery_fadeout">
 
 
         <div class="modal-container">
             <div class="modal-intro">
-                <h3>All pages that will be created. Every row represents one page</h3>
+                <h3>All pages that will be <span id="lpagery_create_update_text_header">created</span>. Every row represents one page</h3>
+                <p id="lpagery_update_post_hint">Be aware when updating pages, that every manual changes will be overwritten and spintax will be re-applied</p>
+                <div id="lpagery_update_process_area" style="float: left">
+                    <div id="lpagery_update_input_section" style="margin-top: 10px; margin-bottom: 10px">
+
+
+                        <div id="lpagery_purpose_area">
+                            <label for="lpagery_process_purpose">Purpose</label>
+
+                            <input type="text" id="lpagery_process_purpose" style="width: 300px"
+                                   placeholder="Posts for marketing campaign"/>
+                        </div>
+
+                    </div>
+
+                </div>
             </div>
 
         </div>
@@ -12,15 +27,15 @@
 
         <div id="lpagery_page_generation_grid"></div>
 
-        <div id="lps-generate-row">
+        <div class="lps-generate-row">
             <button type="button" value="Cancel" class="lpagery-button cancel-button" name="cancel" id="lpagery_cancel">
                 <span class="button__text">Cancel</span>
             </button>
             <div>
-                <label for="lpagery_preview-mode">Preview (Only the first page will be created)</label>
+                <label for="lpagery_preview-mode">Preview (Only the first page will be <span id="lpagery_create_update_text_preview">created</span>)</label>
                 <input type="checkbox" id="lpagery_preview-mode" name="preview-mode" style="margin-right: 10px">
                 <button type="button" value="Accept" class="lpagery-button" name="accept" id="lpagery_accept">
-                    <span class="button__text">Create Pages</span>
+                    <span class="button__text"><span id="lpagery_create_update_text_button">Create</span> Pages</span>
                 </button>
             </div>
 
@@ -30,7 +45,12 @@
 
             <span id="lpagery_pause">Waiting for previous pages to finished...</span>
 
-            <span id="lpagery_pagestatus">test</span>
+            <div id="lpagery-count-container">
+
+                <span class="lpagery_pagestatus" id="lpagery_pagestatus_total"></span>
+                <span class="lpagery_pagestatus" id="lpagery_pagestatus_create"></span>
+                <span class="lpagery_pagestatus" id="lpagery_pagestatus_update"></span>
+            </div>
 
             <span id="lpagery_ram_status" style="margin-top: 15px">test</span>
             <button type="button" class="lpagery-button" id="lpagery_ignore_ram_protection" style="width: 150px">
@@ -56,7 +76,7 @@
 
             </div>
         </div>
-        <a href="edit.php?post_type=page&orderby=date&order=desc" id="lpagery_created_page_link">Go to the created
+        <a href="edit.php?post_type=page&orderby=date&order=desc" id="lpagery_created_page_link">Go to the <span id="lpagery_create_update_text_link">created</span>
             Pages</a>
         <a href="" id="lpagery_close-modal">Close</a>
     </div>

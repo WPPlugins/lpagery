@@ -3,6 +3,16 @@
 
 class LPageryUtils {
 
+	public static function lpagery_extract_post_settings( $post_settings ): array {
+		$parentId   = $post_settings["parent"];
+		$categories = $post_settings["categories"];
+		$tags       = $post_settings["tags"];
+		$slug       = $post_settings["slug"];
+		$status     = $post_settings["status"];
+
+		return array( $parentId, $categories, $tags, $slug, $status );
+	}
+
 	public static function lpagery_addslashes_to_strings_only( $value ) {
 		return \is_string( $value ) ? \addslashes( $value ) : $value;
 	}

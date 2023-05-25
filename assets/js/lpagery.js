@@ -1,9 +1,15 @@
 jQuery(function ($) {
+
+    let lpagery_create_update_mode = "create"
+    let update_data_mode = "existing";
     $("#lpagery_form_invalid").hide();
     jQuery.validator.setDefaults({
         success: "valid"
     });
     jQuery.validator.addMethod("validate_csv", function (value, element, options) {
+        if (getMode() === "update" && update_data_mode === "existing") {
+            return true;
+        }
         if (!$('#lpagery_modeCsv:checked').val()) {
             return true;
         }
@@ -76,7 +82,6 @@ jQuery(function ($) {
     }
 
 
-
     var tabs = $('.tabs');
     var selector = $('.tabs').find('a').length;
     //var selector = $(".tabs").find(".selector");
@@ -99,34 +104,160 @@ jQuery(function ($) {
         });
     });
 
+    var tabs = $('.lpagery-create-update-tabs');
+    var selector = $('.lpagery-create-update-tabs').find('a').length;
+    //var selector = $(".tabs").find(".selector");
+    var activeItem = tabs.find('.active');
+    var activeWidth = activeItem.innerWidth();
+    $(".lpagery-create-update-tabs-selector").css({
+        "left": activeItem.position.left + "px",
+        "width": activeWidth + "px"
+    });
+
+    $(".lpagery-create-update-tabs").on("click", "a", function (e) {
+        e.preventDefault();
+        $('.lpagery-create-update-tabs a').removeClass("active");
+        $(this).addClass('active');
+        var activeWidth = $(this).innerWidth();
+        var itemPos = $(this).position();
+        $(".lpagery-create-update-tabs-selector").css({
+            "left": itemPos.left + "px",
+            "width": activeWidth + "px"
+        });
+    });
+
+    $('#lpagery_process-select-section').hide()
 
     $('.js-example-basic-single').select2();
-    $('#lpagery_template_path, #lpagery_parent_path').select2({
-        ajax: {
-            url: lpagery_ajax_object_root.ajax_url,
-            data: function (params) {
-                return {
-                    "_ajax_nonce": lpagery_ajax_object_root.nonce,
-                    action: 'lpagery_get_pages',
-                    term: params.term
-                };
 
-            },
-            processResults: function (data) {
-                return {
-                    results: $.map(JSON.parse(data), function (item) {
-                        return {
-                            text: item.title,
-                            id: item.id
-                        }
-                    })
-                };
+    function load_page_select(select, selected_value) {
+
+
+        select.select2({
+            ajax: {
+                url: lpagery_ajax_object_root.ajax_url,
+                data: function (params) {
+                    return {
+                        "_ajax_nonce": lpagery_ajax_object_root.nonce,
+                        action: 'lpagery_get_pages',
+                        mode: getMode(),
+                        select: this.attr("id"),
+                        term: params.term,
+                        post_id : $('#lpagery_template_path').val()
+                    };
+
+                },
+                processResults: function (data) {
+                    return {
+                        results: $.map(JSON.parse(data), function (item) {
+                            return {
+                                text: item.title,
+                                id: item.id
+                            }
+                        })
+                    };
+                }
             }
+        });
+        if (selected_value) {
+            var ajaxData = {
+                action: 'lpagery_get_post_title',
+                post_id: selected_value,
+                "_ajax_nonce": lpagery_ajax_object_root.nonce
+            };
+            jQuery.get(
+                lpagery_ajax_object_root.ajax_url,
+                ajaxData,
+                function (response) {
+                    title = new DOMParser().parseFromString(response, "text/html").documentElement.textContent;
+                    var option = new Option(title, selected_value, true, true);
+                    select.append(option).trigger('change');
+
+                    // manually trigger the `select2:select` event
+                    select.trigger({
+                        type: 'select2:select'
+                    });
+                })
+
         }
-    });
+    }
+
+    load_page_select($('#lpagery_template_path'));
+    load_page_select($('#lpagery_parent_path'));
 
     $('.js-example-basic-multiple').select2();
 
+    function reload_dashboad_process_select(process) {
+        let post_id;
+        if (process) {
+            post_id = process.post_id
+        }
+        var select = $('#lpagery_dashboard_process_select');
+        select.select2({
+            ajax: {
+                url: lpagery_ajax_object_root.ajax_url,
+                data: function (params) {
+                    return {
+                        "_ajax_nonce": lpagery_ajax_object_root.nonce,
+                        action: 'lpagery_get_processes_by_post',
+                        post_id: post_id || $('#lpagery_template_path').val()
+                    };
+
+                },
+                processResults: function (data) {
+                    return {
+                        results: $.map(JSON.parse(data), function (item) {
+                            return {
+                                text: item.display_purpose,
+                                id: item.id,
+                                data: item.data
+                            }
+                        })
+                    };
+                }
+            }
+        });
+        if (process) {
+            var option = new Option(process.display_purpose, process.id, true, true);
+            select.append(option).trigger('change');
+
+            // manually trigger the `select2:select` event
+            select.trigger({
+                type: 'select2:select'
+            });
+        }
+
+    }
+
+    reload_dashboad_process_select();
+
+    function set_update_process_data(parsed) {
+        let configData = parsed.config_data;
+        if (configData) {
+            $('#lpagery_post_status').val(configData.status).val("-1").trigger('change')
+            $('#lpagery_slug').val(configData.slug)
+            load_page_select($("#lpagery_parent_path"), configData.parent_path)
+            $('#lpagery_parent_path').val(configData.parent_path).trigger('change');
+            $('#lpagery_tags').val(configData.tags).trigger('change')
+            $('#lpagery_categories').val(configData.categories).trigger('change')
+        }
+    }
+
+    $('#lpagery_dashboard_process_select').on('change', function () {
+        var ajaxData = {
+            action: 'lpagery_get_process_details',
+            id: $(this).val(),
+            "_ajax_nonce": lpagery_ajax_object_root.nonce
+        };
+        jQuery.get(
+            lpagery_ajax_object_root.ajax_url,
+            ajaxData,
+            function (response) {
+                let parsed = JSON.parse(response);
+                set_update_process_data(parsed);
+            }
+        );
+    })
 
     $('#lpagery_slug').bind('input keyup', function () {
         var $this = $(this);
@@ -147,7 +278,7 @@ jQuery(function ($) {
     $('#lpagery_template_path').on('change', function (e) {
         let slug = $('#lpagery_slug');
         let selectedName = $("#lpagery_template_path option:selected").text();
-        if (!slug.val() || lpagery_ajax_object_root.is_free_plan) {
+        if ((!slug.val() || lpagery_ajax_object_root.is_free_plan) && getMode() === 'create') {
             var ajaxData = {
                 action: 'lpagery_custom_sanitize_title',
                 slug: encodeURIComponent(selectedName),
@@ -185,7 +316,7 @@ jQuery(function ($) {
                 }
                 var delimiter = delimiters[0];
 
-                if(!delimiter) {
+                if (!delimiter || delimiters.length > 1) {
                     $('#lpagery_csv_invalid').show()
                     $.lpageryToggleRotating($('#lpagery_next'), false)
                     return;
@@ -208,9 +339,7 @@ jQuery(function ($) {
                     }
                     data.push(currentData)
                 }
-                console.log("csv");
-                console.log(headersFields);
-                console.log(data);
+
                 $.lpageryShowModal(headersFields, data);
             } catch (e) {
                 handleError(e);
@@ -243,17 +372,28 @@ jQuery(function ($) {
             let valid = lpageryForm.validate({
                 errorPlacement: function (error, element) {
                     if (element.attr("name") == "template_path")
-                        error.insertAfter("#template_error");
+                        error.insertAfter("#lpagery_template_error");
 
                     if (element.attr("name") == "lat")
-                        error.insertAfter("#location_error");
+                        error.insertAfter("#lpagery_location_error");
                     if (element.attr("name") == "upload_csv" || element.attr("name") == "validate_csv")
-                        error.insertAfter("#location_error");
+                        error.insertAfter("#lpagery_location_error");
                     if (element.attr("name") == "slug") {
-                        error.insertAfter("#slug_preview")
+                        error.insertAfter("#lpagery_slug_preview")
+
+                    }
+                    if (element.attr("name") == "lpagery_dashboard_process_select") {
+                        error.insertAfter("#lpagery_process_error")
+
                     }
                 },
                 rules: {
+                    lpagery_dashboard_process_select: {
+                        required: function (element) {
+                            return !!$("#lpagery_mode_switch").is(':checked');
+                        }
+                    },
+
                     lat: {
                         required: '#lpagery_modeRadius:checked'
                     },
@@ -279,7 +419,36 @@ jQuery(function ($) {
 
             let mode = $("input[name$='modeRadio']:checked").val()
 
-            if (mode === 'csv') {
+            if (getMode() === "update" && update_data_mode === "existing") {
+                var ajaxData = {
+                    action: 'lpagery_get_process_details',
+                    id: $('#lpagery_dashboard_process_select').val(),
+                    "_ajax_nonce": lpagery_ajax_object_root.nonce
+                };
+                jQuery.get(
+                    lpagery_ajax_object_root.ajax_url,
+                    ajaxData,
+                    function (response) {
+                        let parsed = JSON.parse(response);
+                        let data = parsed.data;
+                        let keys = Object.keys(data[0])
+                        let headersFields = $.lpageryGetHeaders(keys);
+
+                        keys.forEach(key => {
+                            if (key.includes(".")) {
+                                data = data.map(element => {
+                                    delete Object.assign(element, {[key.replaceAll(".", "\u2024")]: element[key]})[key];
+                                    return element;
+                                })
+                            }
+                        })
+
+
+                        $.lpageryShowModal(headersFields, data);
+                    }
+                );
+
+            } else if (mode === 'csv') {
                 var file = $('#lpagery_upload_csv').prop('files')[0];
                 if (file) {
                     if (file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) {
@@ -331,8 +500,43 @@ jQuery(function ($) {
         $('#lpagery_slug_preview').hide();
     }
 
+    $('.lpagery-create-update-tabs > a').on("click", function (e) {
+        let element = $(this)[0];
+        switch (element.id) {
+            case "lpagery_anchor_create": {
+                $('#create_update_title').html("Create");
+
+                $("#lpagery_post_status option[value='-1']").remove();
+
+                lpagery_create_update_mode = "create";
+                $('#lpagery_process-select-section').hide()
+                $('#lpagery_update_existing_data').hide();
+                $('#lpagery_modeRadio').show();
+
+                break;
+            }
+            case "lpagery_anchor_update": {
+                lpagery_create_update_mode = "update";
+                $('#create_update_title').html("Update");
+                //$('#lpagery_template_path').val(null).trigger('change');
+                $('#lpagery_process-select-section').show()
+                $('#lpagery_update_existing_data').show();
+                if (update_data_mode === 'new') {
+                    $('#lpagery_modeRadio').show();
+                } else {
+                    $('#lpagery_modeRadio').hide();
+                }
+                var newStatusOption = new Option("Keep Status", "-1", true, true);
+                $('#lpagery_post_status').append(newStatusOption)
+
+                break;
+            }
+        }
+    })
+
     $('.tabs > a').on("click", function (e) {
         let element = $(this)[0];
+        localStorage.setItem("lpagery_selected_tab", element.id);
         switch (element.id) {
             case "lpagery_anchor_settings": {
                 $.lpagery_load_settings();
@@ -340,6 +544,8 @@ jQuery(function ($) {
                 $("#lpagery_settings_container").show();
                 $("#lpagery_pro_container").hide();
                 $("#lpagery_presets_container").hide();
+                $("#lpagery_history_container").hide();
+
                 break;
             }
             case "lpagery_anchor_dashboard": {
@@ -347,6 +553,7 @@ jQuery(function ($) {
                 $("#lpagery_settings_container").hide();
                 $("#lpagery_pro_container").hide();
                 $("#lpagery_presets_container").hide();
+                $("#lpagery_history_container").hide();
 
                 break;
             }
@@ -355,20 +562,30 @@ jQuery(function ($) {
                 $("#lpagery_settings_container").hide();
                 $("#lpagery_pro_container").show();
                 $("#lpagery_presets_container").hide();
+                $("#lpagery_history_container").hide();
 
+                break;
+            }
+            case "lpagery_anchor_history": {
+                $("#lpagery_dashboard_container ").hide();
+                $("#lpagery_settings_container").hide();
+                $("#lpagery_pro_container").hide();
+                $("#lpagery_presets_container").hide();
+                $("#lpagery_history_container").show();
+                break;
             }
         }
     });
 
-    function guessDelimiters (text) {
-        let possibleDelimiters =  [',', ';', '\t', '|'];
+    function guessDelimiters(text) {
+        let possibleDelimiters = [',', ';', '\t', '|'];
         return possibleDelimiters.filter(weedOut);
 
-        function weedOut (delimiter) {
+        function weedOut(delimiter) {
             var cache = -1;
             return text.split('\n').every(checkLength);
 
-            function checkLength (line) {
+            function checkLength(line) {
                 if (!line) {
                     return true;
                 }
@@ -381,9 +598,10 @@ jQuery(function ($) {
             }
         }
     }
-    function getHeaders(sheet){
-        var header=0, offset = 1;
-        var hdr=[];
+
+    function getHeaders(sheet) {
+        var header = 0, offset = 1;
+        var hdr = [];
         var o = {};
         if (sheet == null || sheet["!ref"] == null) return [];
         var range = o.range !== undefined ? o.range : sheet["!ref"];
@@ -427,42 +645,151 @@ jQuery(function ($) {
     }
 
 
-
     function safe_decode_range(range) {
-        var o = {s:{c:0,r:0},e:{c:0,r:0}};
+        var o = {s: {c: 0, r: 0}, e: {c: 0, r: 0}};
         var idx = 0, i = 0, cc = 0;
         var len = range.length;
-        for(idx = 0; i < len; ++i) {
-            if((cc=range.charCodeAt(i)-64) < 1 || cc > 26) break;
-            idx = 26*idx + cc;
+        for (idx = 0; i < len; ++i) {
+            if ((cc = range.charCodeAt(i) - 64) < 1 || cc > 26) break;
+            idx = 26 * idx + cc;
         }
         o.s.c = --idx;
 
-        for(idx = 0; i < len; ++i) {
-            if((cc=range.charCodeAt(i)-48) < 0 || cc > 9) break;
-            idx = 10*idx + cc;
+        for (idx = 0; i < len; ++i) {
+            if ((cc = range.charCodeAt(i) - 48) < 0 || cc > 9) break;
+            idx = 10 * idx + cc;
         }
         o.s.r = --idx;
 
-        if(i === len || range.charCodeAt(++i) === 58) { o.e.c=o.s.c; o.e.r=o.s.r; return o; }
+        if (i === len || range.charCodeAt(++i) === 58) {
+            o.e.c = o.s.c;
+            o.e.r = o.s.r;
+            return o;
+        }
 
-        for(idx = 0; i != len; ++i) {
-            if((cc=range.charCodeAt(i)-64) < 1 || cc > 26) break;
-            idx = 26*idx + cc;
+        for (idx = 0; i != len; ++i) {
+            if ((cc = range.charCodeAt(i) - 64) < 1 || cc > 26) break;
+            idx = 26 * idx + cc;
         }
         o.e.c = --idx;
 
-        for(idx = 0; i != len; ++i) {
-            if((cc=range.charCodeAt(i)-48) < 0 || cc > 9) break;
-            idx = 10*idx + cc;
+        for (idx = 0; i != len; ++i) {
+            if ((cc = range.charCodeAt(i) - 48) < 0 || cc > 9) break;
+            idx = 10 * idx + cc;
         }
         o.e.r = --idx;
         return o;
     }
-    if(lpagery_ajax_object_root.is_free_plan) {
+
+    if (lpagery_ajax_object_root.is_free_plan) {
         $('.license-needed').find($('.select2-selection__arrow')).remove()
     } else {
         $('.img-pro').remove();
     }
 
+
+    let reset_filter_button = $('#lpagery_reset_filter');
+    if (reset_filter_button) {
+        let url = new URL(location.href);
+        var lpagery_process = url.searchParams.get("lpagery_process");
+        var lpagery_template = url.searchParams.get("lpagery_template");
+        if (lpagery_process == null && lpagery_template == null) {
+            reset_filter_button.remove();
+        } else {
+            reset_filter_button.show();
+        }
+
+        reset_filter_button.on('click', function () {
+            let url = new URL(location.href);
+            url.searchParams.delete('lpagery_process');
+            url.searchParams.delete('lpagery_template');
+            window.location = url;
+        })
+    }
+
+
+    let url = new URL(location.href);
+    $.lpagery_load_update_process = function (update_process_id) {
+        if (update_process_id) {
+
+            $('#update_process_id').val(update_process_id).change();
+            var ajaxData = {
+                action: 'lpagery_get_process_details',
+                id: update_process_id,
+                "_ajax_nonce": lpagery_ajax_object_root.nonce
+            };
+            jQuery.get(
+                lpagery_ajax_object_root.ajax_url,
+                ajaxData,
+                function (response) {
+                    let parsed = JSON.parse(response);
+                    load_page_select($('#lpagery_template_path'), parsed.process.post_id)
+                    reload_dashboad_process_select(parsed.process);
+                    $('#lpagery_anchor_update').click()
+                }
+            );
+        }
+    }
+    $('#lpagery_update_existing_data').hide();
+
+
+    $('input[type=radio][name=modeExistingInput]').change(function () {
+        update_data_mode = this.value;
+        if (this.value === "new") {
+            $('#lpagery_modeRadio').show();
+        } else {
+            $('#lpagery_modeRadio').hide();
+
+        }
+    })
+
+    let selected_tab = localStorage.getItem("lpagery_selected_tab");
+    if (selected_tab) {
+        let url = new URL(location.href);
+        let lpagery_process = url.searchParams.get("lpagery_update_process");
+        let lpagery_template = url.searchParams.get("update_post_id");
+        if (!lpagery_template && !lpagery_process) {
+            $('#' + selected_tab).click();
+        } else {
+            localStorage.removeItem("lpagery_selected_tab");
+        }
+    }
+
+    function getMode() {
+        let mode = jQuery(".lpagery-create-update-tabs").find(".active")[0].id === "lpagery_anchor_update" ? "update" : "create";
+        console.log(mode)
+        return mode;
+    }
+
+    function validateCSV(csv, delimiter) {
+        // split the CSV into rows
+        const rows = csv.split('\n');
+
+        // check that all rows have the same number of columns
+        const expectedNumColumns = rows[0].split(delimiter).length;
+        for (let i = 1; i < rows.length; i++) {
+            const numColumns = rows[i].split(delimiter).length;
+            if (numColumns !== expectedNumColumns) {
+                return false;
+            }
+        }
+
+        // additional rules could be added here, such as checking that certain columns
+        // have valid data or that certain rows meet specific criteria
+
+        // if all rules pass, the CSV is considered valid
+        return true;
+    }
+    $.lpagery_save_pending_grid_data = function (grid) {
+        let insert_row = grid.find('.jsgrid-insert-row')
+        let insert_value = insert_row.find(':input:text').val();
+        if (insert_value) {
+            insert_row.find('.jsgrid-insert-button').click()
+        }
+        let edit_row = grid.find('.jsgrid-edit-row')
+        let edit_value = edit_row.find(':input:text').val();
+        if (edit_value) {
+            edit_row.find('.jsgrid-update-button').click()
+        }
+    }
 });

@@ -4,7 +4,7 @@ Tags: landing page, page generator, bulk page, seo, local
 Requires at least: 5.0.2
 Tested up to: 6.2.2
 Requires PHP: 7.2
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,6 +56,7 @@ Boost your SEA campaigns and local SEO with local specific landing pages that fi
 LPagery Pro offers the tools necessary for the full automatization for the creation of your landing pages.
 
 * Radius Feature (unlimited)
+* Bulk Update the Created Pages
 * Custom URI Editor
 * CSV Upload
 * Google Sheet Sync
@@ -123,6 +124,9 @@ If you own a business with your customers in a local area (e.g. Stores, Handyman
 Absolutly not! We designed LPagery to be easy to use. And if you encoutner any issues feel free to contact us and we will help you with your problem! 
 
 == Changelog ==
+
+= 1.2.1 - 2023-06-04 =
+* Fix: Fix newlines only on HTML content
 
 = 1.2.0 - 2023-05-25 =
 * Feat: Bulk update and delete created pages

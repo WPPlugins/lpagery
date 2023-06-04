@@ -8,7 +8,6 @@ class LPagerySubstitutionHandler
         
         if ( self::is_json( $content ) ) {
             $json = true;
-            $content = self::fix_newlines( $content );
             $content = json_decode( $content, true );
         }
         
@@ -188,6 +187,9 @@ class LPagerySubstitutionHandler
      */
     private static function fix_newlines( $content )
     {
+        if ( !self::is_HTML( $content ) ) {
+            return $content;
+        }
         if ( str_contains( $content, "\\\\n" ) ) {
             $content = str_replace( "\\\\n", '', $content );
         }

@@ -1,15 +1,15 @@
 ﻿=== Bulk Landing Page Creator for WordPress - LPagery ===
 Contributors: niklaslindemann, jonaslindemann, freemius
-Tags: landing page, page generator, bulk page, seo, local
+Tags: page generator, bulk page, programmatic seo, local seo, bulk post creator
 Requires at least: 5.0.2
 Tested up to: 6.2.2
 Requires PHP: 7.2
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 
-Create landing pages in bulk. Fast and easy to use.
+Create pages/posts in bulk from a csv/xlsx file or your Google sheet. Fast and easy to use.
 
 
 == Description ==
@@ -124,6 +124,9 @@ If you own a business with your customers in a local area (e.g. Stores, Handyman
 Absolutly not! We designed LPagery to be easy to use. And if you encoutner any issues feel free to contact us and we will help you with your problem! 
 
 == Changelog ==
+
+= 1.2.2 - 2023-06-06 =
+* Fix: Add new version to asset enqueues to prevent browser caching issues
 
 = 1.2.1 - 2023-06-04 =
 * Fix: Fix newlines only on HTML content

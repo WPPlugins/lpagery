@@ -34,7 +34,9 @@ jQuery(function ($) {
 
         function start_creation() {
             $.lpageryToggleRotating($('#lpagery_accept'), true);
-            $.lpagery_save_pending_grid_data($("#lpagery_page_generation_grid"))
+            if($.lpagery_save_pending_grid_data) {
+                $.lpagery_save_pending_grid_data($("#lpagery_page_generation_grid"))
+            }
             $('#lpagery_pagestatus').show();
             $('#lpagery_error-area').hide();
             $('#lpagery_pause_error').hide()

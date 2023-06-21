@@ -231,7 +231,7 @@ class LPagerySubstitutionHandler
      * @param mixed $content
      * @return array|mixed|string|string[]
      */
-    private static function escape_css_vars($content )
+    private static function escape_css_vars( $content )
     {
         if ( str_contains( $content, "var(\\u002d\\u002d" ) ) {
             $content = str_replace( "var(\\u002d\\u002d", "var(\\\\u002d\\\\u002d", $content );

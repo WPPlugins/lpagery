@@ -53,6 +53,7 @@ class LPagerySubstitutionHandler
                     
                     }
                 }
+                $content = self::escape_css_vars( $content );
             }
             
             $content = self::replace_attachment_ids( $content, $source_attachment_ids, $target_attachment_ids );
@@ -224,6 +225,18 @@ class LPagerySubstitutionHandler
         // at this point, $path contains the year/month/file name (without resize info)
         // call WP native function to find post ID properly
         return attachment_url_to_postid( $path );
+    }
+    
+    /**
+     * @param mixed $content
+     * @return array|mixed|string|string[]
+     */
+    private static function escape_css_vars($content )
+    {
+        if ( str_contains( $content, "var(\\u002d\\u002d" ) ) {
+            $content = str_replace( "var(\\u002d\\u002d", "var(\\\\u002d\\\\u002d", $content );
+        }
+        return $content;
     }
 
 }

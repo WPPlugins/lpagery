@@ -71,7 +71,7 @@ jQuery(function ($) {
                 {
                     element: document.querySelector('#lpagery_pro-link'),
                     title: 'Go Pro!',
-                    intro: 'If you want to have full control over the created pages and use all features, check out our Pro plans:  <a href="https://lpagery.io/pricing/">Go Pro!</a>',
+                    intro: 'If you want to have full control over the created pages and use all features, check out our Pro plans',
                     position: 'bottom',
 
                 },

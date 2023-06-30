@@ -522,6 +522,7 @@ jQuery(function ($) {
                 }
                 return {
                     "name": (headerValue.replaceAll(".", "\u2024")),
+                    "title" : headerValue.length > 30 ? headerValue.substring(0, 30) + "..."  : headerValue,
                     "type": "text"
                 }
             });

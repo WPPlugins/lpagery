@@ -8,7 +8,9 @@ class LPageryInputParamProvider
         $keys = array();
         $values = array();
         foreach ( $json_data as $key => $value ) {
-            array_push( $keys, '{' . $key . '}' );
+            $prefix = ( !str_starts_with( $key, "{" ) ? "{" : "" );
+            $suffix = ( !str_ends_with( $key, "}" ) ? "}" : "" );
+            array_push( $keys, $prefix . $key . $suffix );
             array_push( $values, $value );
         }
         $params = array(

@@ -69,7 +69,13 @@ class LpageryMapper {
 	public static function lpagery_map_process_update_details( $lpagery_process, $data ) {
 		$mapped_process = self::lpagery_map_process( $lpagery_process );
 		$mapped_data    = array_map( function ( $element ) {
-			return maybe_unserialize( $element->data );
+
+			$unserialized = maybe_unserialize($element->data);
+            if(property_exists($element, "permalink")) {
+                $unserialized['permalink'] = ($element->permalink);
+            }
+
+            return $unserialized;
 		}, $data );
 
 		return array( "process"     => $mapped_process,

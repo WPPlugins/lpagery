@@ -2,6 +2,8 @@ jQuery(function ($) {
     let db = {};
     let filter_changed = false;
     let delete_process_id;
+    let deletion_started = false;
+    let deletion_cancelled = false;
     let ajaxDataUsers = {
         "action": 'lpagery_get_users',
         "_ajax_nonce": lpagery_ajax_object_history.nonce
@@ -15,7 +17,6 @@ jQuery(function ($) {
             url: lpagery_ajax_object_history.ajax_url,
             data: ajaxDataUsers,
             success: function (users) {
-                console.log(users)
                 var parsed = JSON.parse(users);
                 parsed.splice(0, 0, {"id": -1, "display_name": ""})
                 db.users = parsed
@@ -25,7 +26,6 @@ jQuery(function ($) {
             url: lpagery_ajax_object_history.ajax_url,
             data: ajaxDataPosts,
             success: function (posts) {
-                console.log(posts)
                 var parsed = JSON.parse(posts);
                 parsed.splice(0, 0, {"id": -1, "post_title": ""})
                 db.posts = parsed;
@@ -184,6 +184,7 @@ jQuery(function ($) {
                                 var ajaxData = {
                                     action: 'lpagery_get_process_details',
                                     id: item.id,
+                                    download: true,
                                     "_ajax_nonce": lpagery_ajax_object_root.nonce
                                 };
                                 jQuery.get(
@@ -192,7 +193,6 @@ jQuery(function ($) {
                                     function (response) {
                                         let parsed = JSON.parse(response);
                                         let data = parsed.data;
-                                        console.log(parsed);
                                         let fields = Object.keys(data[0])
                                         let csv = data.map(function (row) {
 
@@ -227,9 +227,15 @@ jQuery(function ($) {
                             });
 
                         var $customButtonDelete = $("<button>").attr({class: "customGridEditbutton jsgrid-button jsgrid-delete-button lpagery-process-delete-button"})
-                            .click(function(e) {
+                            .click(function (e) {
+                                $(".check-center").hide();
+                                $('.fadeout').css('opacity', '')
                                 delete_process_id = item.id;
-                                $( "#lpagery_delete_pages_check").prop('checked', false);
+                                deletion_cancelled = false;
+                                deletion_started = false;
+                                $('#lpagery_pagestatus_delete').html("");
+                                $.lpageryToggleRotating($('#lpagery_accept_process_delete'), false)
+                                $("#lpagery_delete_pages_check").prop('checked', false);
                                 $('#lpagery_process_delete_modal').lpagery_modal({
                                     closeExisting: false,
                                     showClose: false
@@ -270,10 +276,15 @@ jQuery(function ($) {
     })
 
     $('#lpagery_cancel_process_delete').on('click', function () {
+        deletion_cancelled = true;
+        if (deletion_started) {
+            $.lpageryToggleRotating($('#lpagery_accept_process_delete'), false)
+            $("#lpagery_history_grid").jsGrid("loadData");
+        }
         $.lpagery_modal.close();
     })
-    $('#lpagery_accept_process_delete').on('click', function () {
-        $.lpageryToggleRotating($('#lpagery_accept_process_delete'), true)
+
+    function delete_process() {
         var ajaxData = {
             action: 'lpagery_delete_process',
             id: delete_process_id,
@@ -286,8 +297,68 @@ jQuery(function ($) {
             function (response) {
                 $.lpageryToggleRotating($('#lpagery_accept_process_delete'), false)
                 $("#lpagery_history_grid").jsGrid("loadData");
-
-                $.lpagery_modal.close();
             });
+    }
+
+    function deletePage(data, index) {
+        if(data.length === 0) {
+            delete_process()
+            $.lpagery_modal.close();
+            return;
+        }
+        let post_id = data[index].id;
+        var ajaxData = {
+            action: 'lpagery_delete_post',
+            id: post_id,
+            process_id: delete_process_id,
+            "_ajax_nonce": lpagery_ajax_object_root.nonce
+        };
+        jQuery.post(
+            lpagery_ajax_object_history.ajax_url,
+            ajaxData,
+            function (response) {
+
+                $('#lpagery_pagestatus_delete').html("Deleted Page <b>" + (index + 1) + "</b> of <b>" + data.length + "</b>")
+                if (index === (data.length - 1)) {
+                    delete_process()
+                    jQuery('.fadeout').fadeTo(700, 0.2);
+                    $(".check-center").hide();
+                    $('.check-center').show();
+                    jQuery('.fadeout').css({pointerEvents: "none"})
+                    //$.lpagery_modal.close();
+                } else if (!deletion_cancelled) {
+                    deletePage(data, ++index);
+                }
+            });
+
+    }
+
+    $('#lpagery_accept_process_delete').on('click', function () {
+        $.lpageryToggleRotating($('#lpagery_accept_process_delete'), true)
+        let delete_pages = $('#lpagery_delete_pages_check').is(':checked');
+        if (!delete_pages) {
+            delete_process();
+        } else {
+            deletion_started = true;
+            var ajaxData = {
+                action: 'lpagery_get_posts_by_process_id',
+                id: delete_process_id,
+                "_ajax_nonce": lpagery_ajax_object_root.nonce
+            };
+            jQuery.get(
+                lpagery_ajax_object_history.ajax_url,
+                ajaxData,
+                function (response) {
+                    let parsedResponse = JSON.parse(response);
+                    $('#lpagery_pagestatus_delete').show()
+                    deletePage(parsedResponse, 0)
+                });
+        }
+
+    })
+
+    $('#lpagery_close-modal-delete').on('click', function () {
+        $.lpagery_modal.close();
+
     })
 })

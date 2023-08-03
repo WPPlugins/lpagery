@@ -361,20 +361,28 @@ class LPageryDao
         return $wpdb->insert_id;
     }
 
-    public static function lpagery_get_process_data($process_id)
+    public static function lpagery_get_process_data($process_id, $download = false)
     {
         global $wpdb;
 
         $table_name_process_post = $wpdb->prefix . 'lpagery_process_post';
 
         $prepare = $wpdb->prepare(
-            "select data
+            "select post_id, data
 			from $table_name_process_post lpp
 			inner join $wpdb->posts p on p.id = lpp.post_id
 			where lpagery_process_id = %s and p.post_status != 'trash' order by lpp.lpagery_post_id", $process_id
         );
+        $results = $wpdb->get_results($prepare);
+        if ($download) {
+            $results = array_map(function ($value) {
+                $permalink = get_permalink($value->post_id);
+                $value->permalink = $permalink;
+                return $value;
+            }, $results);
 
-        return $wpdb->get_results($prepare);
+        }
+        return $results;
     }
 
     public static function lpagery_get_process_post_data($generated_post_id)
@@ -434,5 +442,12 @@ class LPageryDao
         $table_name_process_post = $wpdb->prefix . 'lpagery_process_post';
         $wpdb->delete($table_name_process_post, array("lpagery_process_id" => $process_id));
         $wpdb->delete($table_name_process, array("id" => $process_id));
+    }
+
+    public static function lpagery_delete_process_post($process_id, $post_id)
+    {
+        global $wpdb;
+        $table_name_process_post = $wpdb->prefix . 'lpagery_process_post';
+        $wpdb->delete($table_name_process_post, array("lpagery_process_id" => $process_id, "post_id" => $post_id));
     }
 }

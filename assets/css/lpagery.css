@@ -1151,9 +1151,10 @@
 .lpagery_img_not_found {
     opacity: 0.4;
 }
-#lpagery-count-container {
+.lpagery-count-container {
     display: grid;
 }
+
 .lpagery_create-update-switch {
     display: inline-block;
     position: relative;

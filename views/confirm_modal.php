@@ -45,7 +45,7 @@
 
             <span id="lpagery_pause">Waiting for previous pages to finished...</span>
 
-            <div id="lpagery-count-container">
+            <div class="lpagery-count-container">
 
                 <span class="lpagery_pagestatus" id="lpagery_pagestatus_total"></span>
                 <span class="lpagery_pagestatus" id="lpagery_pagestatus_create"></span>

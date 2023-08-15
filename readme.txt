@@ -2,9 +2,9 @@
 Contributors: niklaslindemann, jonaslindemann, freemius
 Tags: page generator, bulk page, programmatic seo, local seo, bulk post creator
 Requires at least: 5.0.2
-Tested up to: 6.2.2
+Tested up to: 6.3
 Requires PHP: 7.2
-Stable tag: 1.2.7
+Stable tag: 1.2.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,6 +124,9 @@ If you own a business with your customers in a local area (e.g. Stores, Handyman
 Absolutely not! We designed LPagery to be easy to use. And if you encounter any issues feel free to contact us and we will help you with your problem!
 
 == Changelog ==
+
+= 1.2.8 - 2023-08-15 =
+* Fix: Add str_ends_with and str_starts_with compat methods
 
 = 1.2.7 - 2023-08-03 =
 * Feat: Add permalink to csv download

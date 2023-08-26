@@ -3,6 +3,7 @@
 require_once plugin_dir_path( __FILE__ ) . 'MetaDataHandler.php';
 require_once plugin_dir_path( __FILE__ ) . 'SubstitutionHandler.php';
 require_once plugin_dir_path( __FILE__ ) . 'PagebuilderHandler.php';
+require_once plugin_dir_path( __FILE__ ) . 'SeoPluginHandler.php';
 require_once plugin_dir_path( __FILE__ ) . 'InputParamProvider.php';
 require_once plugin_dir_path( __FILE__ ) . 'InputParamProvider.php';
 require_once plugin_dir_path( __FILE__ ) . '../data/LPageryDao.php';
@@ -60,6 +61,7 @@ class LPageryPageCreator
             $lpagery_id
         );
         LPageryPagebuilderHandler::lpagery_handle_pagebuilder( $source_post->ID, $post_id, $params );
+        LPagerySeoPluginHandler::lpagery_handle_seo_plugin( $source_post->ID, $post_id, $params );
         LPageryDao::lpagery_add_post_to_process(
             $process_id,
             $params,

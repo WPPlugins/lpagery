@@ -2,9 +2,9 @@
 Contributors: niklaslindemann, jonaslindemann, freemius
 Tags: page generator, bulk page, programmatic seo, local seo, bulk post creator
 Requires at least: 5.0.2
-Tested up to: 6.3
+Tested up to: 6.3.1
 Requires PHP: 7.2
-Stable tag: 1.2.9
+Stable tag: 1.2.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,6 +47,7 @@ Boost your SEA campaigns and local SEO with local specific landing pages that fi
 * Bulk create pages & posts
 * CSV import
 * Create unlimited pages with the free plan
+* Use up to 3 placeholders with the free plan
 * Easy & intuitive to use
 * High customization due to CSV and pagebuilder/theme compatibility
 
@@ -56,6 +57,7 @@ Boost your SEA campaigns and local SEO with local specific landing pages that fi
 LPagery Pro offers the tools necessary for the full automatization for the creation of your landing pages.
 
 * Radius Feature (unlimited)
+* Unlimited placeholders
 * Bulk Update the Created Pages
 * Custom URI Editor
 * CSV Upload
@@ -124,6 +126,10 @@ If you own a business with your customers in a local area (e.g. Stores, Handyman
 Absolutely not! We designed LPagery to be easy to use. And if you encounter any issues feel free to contact us and we will help you with your problem!
 
 == Changelog ==
+
+= 1.2.10 - 2023-08-26 =
+* Feat: allow adding categories and tags from input file
+* Feat: add shortcode for displaying created pages
 
 = 1.2.9 - 2023-08-25 =
 * Fix: sending radius filter when fetching cities

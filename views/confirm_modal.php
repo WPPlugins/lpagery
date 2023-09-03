@@ -8,17 +8,19 @@
                 <p id="lpagery_update_post_hint">Be aware when updating pages, that every manual changes will be overwritten and spintax will be re-applied</p>
                 <div id="lpagery_update_process_area" style="float: left">
                     <div id="lpagery_update_input_section" style="margin-top: 10px; margin-bottom: 10px">
-
-
                         <div id="lpagery_purpose_area">
                             <label for="lpagery_process_purpose">Purpose</label>
 
                             <input type="text" id="lpagery_process_purpose" style="width: 300px"
                                    placeholder="Posts for marketing campaign"/>
                         </div>
-
                     </div>
-
+                    <div style="float: right; display: grid; margin-bottom: 10px" id="lpagery_max_placeholders_free" >
+                        The free version of LPagery supports 3 Placeholders. Please upgrade to unlock more placeholders
+                    </div>
+                    <div style="float: right; display: grid; margin-bottom: 10px" id="lpagery_max_placeholders_standard" >
+                        The standard version of LPagery supports 5 Placeholders. Please upgrade to unlock unlimited placeholders
+                    </div>
                 </div>
             </div>
 
@@ -62,6 +64,7 @@
                 <span id="lpagery_error-content"></span>
             </div>
         </div>
+
 
 
     </div>

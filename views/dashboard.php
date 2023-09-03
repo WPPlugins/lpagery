@@ -264,6 +264,7 @@ echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
 
             <span hidden id="lpagery_error_span">An error occurred.</span>
             <span hidden id="lpagery_form_invalid">The provided data is invalid. Please make sure that all mandatory fields are filled</span>
+            <span hidden id="lpagery_input_not_unique">The provided data contains duplicated headers.</span>
             <span hidden id="lpagery_csv_invalid">The provided csv file is invalid. Please use a different input type (xlsx, google sheet) or a delimiter which is not occurring inside the replacement data. Valid delimiters are:
             <br>
                 Comma(,) <br>

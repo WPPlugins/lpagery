@@ -355,6 +355,7 @@ jQuery(function ($) {
             var workbook = XLSX.read(fileContent);
             let jsonSheet = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]]);
 
+
             var headers = getHeaders(workbook.Sheets[workbook.SheetNames[0]]);
             let headersFields = $.lpageryGetHeaders(headers);
             $.lpageryShowModal(headersFields, jsonSheet);

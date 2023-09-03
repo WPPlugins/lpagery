@@ -168,7 +168,7 @@ jQuery(function ($) {
                 {name: "created", width: 100, title: "Date"},
 
                 {
-                    type: "control", editButton: false, deleteButton: false, width: 73,
+                    type: "control", editButton: false, deleteButton: false, width: 80,
                     itemTemplate: function (value, item) {
                         var $result = jsGrid.fields.control.prototype.itemTemplate.apply(this, arguments);
 
@@ -243,7 +243,30 @@ jQuery(function ($) {
                                 e.stopPropagation();
                             });
 
-                        return $result.add($customButton).add($customButtonDownload).add($customButtonDelete);
+
+                        var $customButtonShortcode = $("<button>").attr({class: "lpagery-tooltip-btn lpagery-jsgrid-button-shortcode"}).attr({"data-tooltip" : "Copy Shortcode to Clipboard to embed page urls"})
+                            .click(function (e) {
+                                var shortcode = '[lpagery_urls id="' + item.id + '"]';
+
+                                var tempInput = $('<input>');
+                                $('body').append(tempInput);
+                                tempInput.val(shortcode).select();
+                                document.execCommand('copy');
+                                tempInput.remove();
+                                Toastify({
+                                    text: 'Shortcode copied to clipboard: ' + shortcode,
+                                    duration: 2000,
+                                    close: true,
+                                    gravity: "top", // `top` or `bottom`
+                                    position: "center", // `left`, `center` or `right`
+                                    style: {
+                                        background: "linear-gradient(to right, #4f87b7, #73c4b6)",
+                                    }
+                                }).showToast();
+                                e.stopPropagation()
+
+                            });
+                        return $result.add($customButton).add($customButtonDownload).add($customButtonDelete).add($customButtonShortcode);
 
 
                     }
@@ -301,7 +324,7 @@ jQuery(function ($) {
     }
 
     function deletePage(data, index) {
-        if(data.length === 0) {
+        if (data.length === 0) {
             delete_process()
             $.lpagery_modal.close();
             return;

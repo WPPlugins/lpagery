@@ -4,7 +4,7 @@
 Plugin Name: LPagery
 Plugin URI: https://lpagery.io/
 Description: Create hundreds or even thousands of landingpages for local businesses, services etc.
-Version: 1.2.9
+Version: 1.2.10
 Author: LPagery
 License: GPLv2 or later
 */
@@ -73,6 +73,26 @@ if ( function_exists( 'lpagery_fs' ) ) {
     
     include_once plugin_dir_path( __FILE__ ) . '/io/AjaxActions.php';
     include_once plugin_dir_path( __FILE__ ) . '/data/LPageryDao.php';
+    function lpagery_get_placeholder_counts()
+    {
+        global  $wpdb ;
+        $table_name_process = $wpdb->prefix . 'lpagery_process';
+        $result = $wpdb->get_row( "SELECT exists(select *\n              FROM INFORMATION_SCHEMA.TABLES\n              WHERE table_name = '{$table_name_process}'\n                and create_time <= '2023-09-04 00:00:00') as created" );
+        if ( $result->created ) {
+            return null;
+        }
+        if ( lpagery_fs()->is_free_plan() ) {
+            return array(
+                "plan"         => "free",
+                "placeholders" => 3,
+            );
+        }
+        return array(
+            "plan"         => "extended",
+            "placeholders" => null,
+        );
+    }
+    
     function lpagery_enqueue_scripts()
     {
         include_once plugin_dir_path( __FILE__ ) . 'includes/Enqueues.php';
@@ -222,4 +242,27 @@ if ( function_exists( 'lpagery_fs' ) ) {
         }
     
     }
+    add_shortcode( 'lpagery_urls', 'add_lpagery_urls_shortcode' );
+    function add_lpagery_urls_shortcode( $atts )
+    {
+        
+        if ( isset( $atts["id"] ) ) {
+            $post_ids = LPageryDao::lpagery_get_posts_by_process( $atts["id"] );
+            
+            if ( !empty($post_ids) ) {
+                $list_items = '';
+                foreach ( $post_ids as $record ) {
+                    $post_id = $record->id;
+                    $post_title = get_the_title( $post_id );
+                    $post_permalink = get_permalink( $post_id );
+                    $list_items .= "<li class='lpagery_created_page_item'><a class='lpagery_created_page_anchor' href='{$post_permalink}'>{$post_title}</a></li>";
+                }
+                return "<ul class='lpagery_created_page_list'>{$list_items}</ul>";
+            }
+        
+        }
+        
+        return null;
+    }
+
 }

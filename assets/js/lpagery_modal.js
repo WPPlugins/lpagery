@@ -1,4 +1,5 @@
 jQuery(function ($) {
+        console.log(lpagery_ajax_object_modal);
         var canceled = false;
         var finished = false;
         let created = 0;
@@ -34,7 +35,7 @@ jQuery(function ($) {
 
         function start_creation() {
             $.lpageryToggleRotating($('#lpagery_accept'), true);
-            if($.lpagery_save_pending_grid_data) {
+            if ($.lpagery_save_pending_grid_data) {
                 $.lpagery_save_pending_grid_data($("#lpagery_page_generation_grid"))
             }
             $('#lpagery_pagestatus').show();
@@ -279,7 +280,7 @@ jQuery(function ($) {
             const USAGE_PERCENT_THRESHOLD = 85;
             const USAGE_PERCENT_THRESHOLD_RETRY = 75;
             if (used_memory) {
-                if (canceled || finished  || ram_protection_ignored || used_memory.percent < USAGE_PERCENT_THRESHOLD) {
+                if (canceled || finished || ram_protection_ignored || used_memory.percent < USAGE_PERCENT_THRESHOLD) {
                     refresh_ram_info(used_memory, false);
                     return Promise.resolve();
                 }
@@ -327,11 +328,11 @@ jQuery(function ($) {
                     memory_data.pretty_limit + " (" +
                     memory_data.percent + "%)"
 
-                    $('#lpagery_ignore_ram_protection').show()
-                    ram_status_value += " <br> Waiting for more memory to be deallocated.<br> " +
-                        "If this message persists, consider deactivating plugins which can cause high memory usage or increase memory on this wordpress installation.<br>" +
-                        "This can be done with changing the WP_MAX_MEMORY_LIMIT setting. If the error is still appearing, please speak to your hosting provider.<br> <br> You can proceed the creation in clicking the button below. (Not recommended)";
-                    $('#lpagery_ram_status').html(ram_status_value)
+                $('#lpagery_ignore_ram_protection').show()
+                ram_status_value += " <br> Waiting for more memory to be deallocated.<br> " +
+                    "If this message persists, consider deactivating plugins which can cause high memory usage or increase memory on this wordpress installation.<br>" +
+                    "This can be done with changing the WP_MAX_MEMORY_LIMIT setting. If the error is still appearing, please speak to your hosting provider.<br> <br> You can proceed the creation in clicking the button below. (Not recommended)";
+                $('#lpagery_ram_status').html(ram_status_value)
             }
 
 
@@ -364,6 +365,9 @@ jQuery(function ($) {
         })
 
         $.lpageryGetHeaders = function getHeaders(headers) {
+            headers = headers.map(oneHeader => {
+                return oneHeader.replace(/(\r\n|\n|\r)/gm, "");
+            })
 
             let lpagery_id_column = headers.find(value => value === "lpagery_id");
             if (lpagery_id_column) {
@@ -373,18 +377,34 @@ jQuery(function ($) {
                     headers.unshift(lpagery_id_column)
                 }
             }
-
+            let ignore_fields ;
+            $('#lpagery_max_placeholders_free').hide();
+            $('#lpagery_max_placeholders_standard').hide();
+            let allowedPlaceholders = JSON.parse(lpagery_ajax_object_modal.allowed_placeholders);
+            if (allowedPlaceholders) {
+                if (allowedPlaceholders.plan === "free") {
+                    ignore_fields = allowedPlaceholders.placeholders
+                    if(headers.slice(allowedPlaceholders.placeholders)) {
+                        $('#lpagery_max_placeholders_free').show()
+                    }
+                } else if (allowedPlaceholders.plan === "standard") {
+                    ignore_fields = allowedPlaceholders.placeholders
+                    if(headers.slice(allowedPlaceholders.placeholders)) {
+                        $('#lpagery_max_placeholders_standard').show()
+                    }
+                }
+            }
 
             if (!headers.some(value => value === "lpagery_row_id")) {
                 headers.push("lpagery_row_id")
             }
             var settings_payload = {
                 'action': 'lpagery_get_settings',
-                "_ajax_nonce": lpagery_ajax_object_settings.nonce
+                "_ajax_nonce": lpagery_ajax_object_modal.nonce
             }
             var responseText = jQuery.ajax({
                 "method": "get",
-                "url": lpagery_ajax_object_settings.ajax_url,
+                "url": lpagery_ajax_object_modal.ajax_url,
                 "data": settings_payload,
                 async: false
             }).responseText;
@@ -411,9 +431,8 @@ jQuery(function ($) {
                 return JSON.parse(response);
             }
 
-
+            let count = 0;
             return headers.map(headerValue => {
-                headerValue = headerValue.replace(/(\r\n|\n|\r)/gm, "");
                 if (!lpagery_ajax_object_modal.is_free_plan && lpagery_ajax_object_modal.is_extended_plan && image_processing_enabled) {
                     if (isImageColumn(headerValue)) {
                         let replaced_header_value = headerValue.replaceAll(".", "\u2024")
@@ -491,9 +510,9 @@ jQuery(function ($) {
                 if (headerValue === "lpagery_id") {
                     return {
                         "name": "lpagery_id",
-                        "type" : "number",
+                        "type": "number",
                         "sorting": true,
-                        "editing" : false,
+                        "editing": false,
                         "visible": true
                     }
                 }
@@ -520,9 +539,27 @@ jQuery(function ($) {
                     }
 
                 }
+                console.log(ignore_fields);
+                if (ignore_fields && count >= ignore_fields) {
+                    return {
+                        "name": (headerValue.replaceAll(".", "\u2024")),
+                        "title": headerValue.length > 30 ? headerValue.substring(0, 30) + "..." : headerValue,
+                        "type": "text",
+                        headerTemplate: function () {
+                            let pro_img = lpagery_ajax_object_modal.plugin_dir + "/../assets/img/pro.svg"
+                            $('<p>' + headerValue + '</p>')
+                            return $('<span>' + headerValue + '</span><img class="img-pro" src="' + pro_img + '" alt="image" "width="15" height="15" title="No image with name ' + headerValue + ' found">')
+
+                        },
+                        "ignore": true,
+                        "css": "license-needed"
+                    }
+                }
+
+                count++;
                 return {
                     "name": (headerValue.replaceAll(".", "\u2024")),
-                    "title" : headerValue.length > 30 ? headerValue.substring(0, 30) + "..."  : headerValue,
+                    "title": headerValue.length > 30 ? headerValue.substring(0, 30) + "..." : headerValue,
                     "type": "text"
                 }
             });
@@ -689,6 +726,14 @@ jQuery(function ($) {
         }
 
         $.lpageryShowModal = function showModal(headersFields, data) {
+            $('#lpagery_input_not_unique').hide();
+            let distinct_names = [...new Set(headersFields.map(obj => obj.name.toLowerCase()))];
+            if(headersFields.length !== distinct_names.length) {
+                $('#lpagery_input_not_unique').show();
+                $.lpageryToggleRotating($('#lpagery_accept'), false);
+                $.lpageryToggleRotating($('#lpagery_next'), false)
+                return;
+            }
             if ($(".lpagery-create-update-tabs").find(".active")[0].id === "lpagery_anchor_update") {
                 update_mode = true
                 $('#lpagery_update_post_hint').show()
@@ -727,14 +772,14 @@ jQuery(function ($) {
                 headersFields.splice(0, 0, {
                     "name": "lpagery_id",
                     "visible": true,
-                    "type" : "number",
-                    "editing" : false,
-                    "sorting" : true
+                    "type": "number",
+                    "editing": false,
+                    "sorting": true
                 })
             }
             data = data.map((element) => {
                 let last_lpagery_id = Math.max.apply(Math, (data.filter(element => element["lpagery_id"] != null && !isNaN(element["lpagery_id"])).map(element => element["lpagery_id"])));
-                let index_to_set = Math.max(last_lpagery_id,0) + 1;
+                let index_to_set = Math.max(last_lpagery_id, 0) + 1;
                 if (element["lpagery_id"] == null || isNaN(element["lpagery_id"])) {
 
                     element["lpagery_id"] = index_to_set
@@ -751,7 +796,7 @@ jQuery(function ($) {
                 showClose: false
             });
             let lpagery_id_header = $(".jsgrid-header-cell.jsgrid-align-right.jsgrid-header-sortable:contains('lpagery_id')");
-            if(lpagery_id_header) {
+            if (lpagery_id_header) {
                 lpagery_id_header.click()
             }
             // hier walkthrough

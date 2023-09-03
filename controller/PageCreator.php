@@ -5,7 +5,6 @@ require_once plugin_dir_path( __FILE__ ) . 'SubstitutionHandler.php';
 require_once plugin_dir_path( __FILE__ ) . 'PagebuilderHandler.php';
 require_once plugin_dir_path( __FILE__ ) . 'SeoPluginHandler.php';
 require_once plugin_dir_path( __FILE__ ) . 'InputParamProvider.php';
-require_once plugin_dir_path( __FILE__ ) . 'InputParamProvider.php';
 require_once plugin_dir_path( __FILE__ ) . '../data/LPageryDao.php';
 require_once plugin_dir_path( __FILE__ ) . '../utils/Utils.php';
 class LPageryPageCreator
@@ -51,8 +50,6 @@ class LPageryPageCreator
             'post_author'           => $author_id,
         ];
         $post_id = wp_insert_post( $new_post );
-        wp_set_post_categories( $post_id, $categories );
-        wp_set_post_tags( $post_id, $tags );
         LPageryMetaDataHandler::lpagery_copy_post_meta_info(
             $post_id,
             $source_post,

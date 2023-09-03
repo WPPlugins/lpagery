@@ -7,7 +7,17 @@ class LPageryInputParamProvider
     {
         $keys = array();
         $values = array();
+        $index = 0;
+        $max_placeholders = lpagery_get_placeholder_counts();
         foreach ( $json_data as $key => $value ) {
+            if ( $key !== 'lpagery_id' ) {
+                $index++;
+            }
+            if ( $max_placeholders && $max_placeholders["placeholders"] ) {
+                if ( $index > $max_placeholders["placeholders"] ) {
+                    break;
+                }
+            }
             $prefix = ( !str_starts_with( $key, "{" ) ? "{" : "" );
             $suffix = ( !str_ends_with( $key, "}" ) ? "}" : "" );
             array_push( $keys, $prefix . $key . $suffix );

@@ -4,7 +4,7 @@ Tags: page generator, bulk page, programmatic seo, local seo, bulk post creator
 Requires at least: 5.0.2
 Tested up to: 6.3.1
 Requires PHP: 7.2
-Stable tag: 1.2.10
+Stable tag: 1.2.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -126,6 +126,10 @@ If you own a business with your customers in a local area (e.g. Stores, Handyman
 Absolutely not! We designed LPagery to be easy to use. And if you encounter any issues feel free to contact us and we will help you with your problem!
 
 == Changelog ==
+
+= 1.2.11 - 2023-09-13 =
+* Feat: add support for nested placeholders
+* Feat: add support for mpg placeholders
 
 = 1.2.10 - 2023-08-26 =
 * Feat: allow adding categories and tags from input file

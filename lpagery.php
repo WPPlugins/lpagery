@@ -4,7 +4,7 @@
 Plugin Name: LPagery
 Plugin URI: https://lpagery.io/
 Description: Create hundreds or even thousands of landingpages for local businesses, services etc.
-Version: 1.2.11
+Version: 1.2.12
 Author: LPagery
 License: GPLv2 or later
 */
@@ -29,21 +29,20 @@ if ( function_exists( 'lpagery_fs' ) ) {
                 // Include Freemius SDK.
                 require_once dirname( __FILE__ ) . '/freemius/start.php';
                 $lpagery_fs = fs_dynamic_init( array(
-                    'id'             => '9985',
-                    'slug'           => 'lpagery',
-                    'premium_slug'   => 'lpagery-pro',
-                    'type'           => 'plugin',
-                    'public_key'     => 'pk_708ce9268236202bb1fd0aceb0be2',
-                    'is_premium'     => false,
-                    'premium_suffix' => 'Pro',
-                    'has_addons'     => false,
-                    'has_paid_plans' => true,
-                    'menu'           => array(
-                    'first-path' => 'plugins.php',
-                    'contact'    => false,
-                    'support'    => false,
+                    'id'              => '9985',
+                    'slug'            => 'lpagery',
+                    'premium_slug'    => 'lpagery-pro',
+                    'type'            => 'plugin',
+                    'public_key'      => 'pk_708ce9268236202bb1fd0aceb0be2',
+                    'is_premium'      => false,
+                    'premium_suffix'  => 'Pro',
+                    'has_addons'      => false,
+                    'has_paid_plans'  => true,
+                    'has_affiliation' => 'customers',
+                    'menu'            => array(
+                    'slug' => 'lpagery',
                 ),
-                    'is_live'        => true,
+                    'is_live'         => true,
                 ) );
             }
             
@@ -105,7 +104,7 @@ if ( function_exists( 'lpagery_fs' ) ) {
         include_once plugin_dir_path( __FILE__ ) . 'views/main.php';
     }
     
-    add_filter( 'posts_where', 'lpagery_source_filter' );
+    add_filter( 'posts_join', 'lpagery_source_filter' );
     function lpagery_source_filter( $where )
     {
         global  $wpdb ;
@@ -120,7 +119,7 @@ if ( function_exists( 'lpagery_fs' ) ) {
             
             if ( $lpagery_template_id != '' ) {
                 $lpagery_template_id = intval( $lpagery_template_id );
-                $where .= " AND EXISTS (select pp.id\n                    from {$table_name_process_post} pp\n                             inner join {$table_name_process} p on p.id = pp.lpagery_process_id\n                    where p.post_id = {$lpagery_template_id} and pp.post_id = {$wpdb->posts}.id)";
+                $where .= " inner join {$table_name_process_post} pp on pp.post_id = {$wpdb->posts}.id\n                             inner join {$table_name_process} p on p.id = pp.lpagery_process_id\n                    where p.post_id = {$lpagery_template_id}";
                 return $where;
             }
         
@@ -129,7 +128,7 @@ if ( function_exists( 'lpagery_fs' ) ) {
             
             if ( $lpagery_process_id != '' ) {
                 $lpagery_process_id = intval( $lpagery_process_id );
-                $where .= " AND EXISTS (select pp.id\n                    from {$table_name_process_post} pp\n                          \n                    where pp.lpagery_process_id = {$lpagery_process_id} and pp.post_id = {$wpdb->posts}.id)";
+                $where .= " inner join {$table_name_process_post} pp on pp.post_id = {$wpdb->posts}.id\n                    and pp.lpagery_process_id = {$lpagery_process_id} ";
                 return $where;
             }
         

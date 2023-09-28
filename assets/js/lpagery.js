@@ -793,4 +793,5 @@ jQuery(function ($) {
             edit_row.find('.jsgrid-update-button').click()
         }
     }
+    $('a[href*="lpagery-pricing"]').attr("href", "https://lpagery.io/pricing/").attr("target", "_blank")
 });

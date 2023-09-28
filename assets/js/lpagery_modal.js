@@ -808,7 +808,7 @@ jQuery(function ($) {
                     showBullets: false,
 
                     steps: [{
-                        element: document.querySelector('#lpagery_history_container'),
+                        element: document.querySelector('#lpagery_page_generation_grid'),
                         title: 'Check all pages that will be created',
                         intro: 'Every row represents one created page. In the first row you can see all placeholders that are created and can be used on your page',
                         position: 'bottom',

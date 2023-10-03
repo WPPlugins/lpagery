@@ -33,7 +33,7 @@ jQuery(function ($) {
             $("#lpagery_page_generation_grid").jsGrid("option", "fields", fields)
         })
 
-        function start_creation() {
+        async function start_creation() {
             $.lpageryToggleRotating($('#lpagery_accept'), true);
             if ($.lpagery_save_pending_grid_data) {
                 $.lpagery_save_pending_grid_data($("#lpagery_page_generation_grid"))
@@ -55,7 +55,47 @@ jQuery(function ($) {
 
             $('#lpagery_pagestatus_create').html("Created: <b>0</b>")
             $('#lpagery_pagestatus_update').html("Updated: <b>0</b>")
-            wait_for_ram_if_needed().then(value => createPage(data, 0, process_id))
+
+            let length = data.length;
+
+
+            for (let index in data) {
+                if(canceled) {
+                    break;
+                }
+
+                let element = data[index];
+                if (index > 0 && index % 200 === 0) {
+                    $('#lpagery_pause').show()
+                    await new Promise(resolve => setTimeout(resolve, 7000));
+                }
+
+                $('#lpagery_pause').hide()
+                let result = await createPage(element, index + 1, process_id, null, length);
+                if ((($("#lpagery_preview-mode").is(':checked')))) {
+                    break;
+                }
+
+                await wait_for_ram_if_needed(result.used_memory, false)
+            }
+
+            uploadFinished()
+            var ajaxDataPostType = {
+                "action": 'lpagery_get_post_type',
+                "post_id": $('#lpagery_template_path').val(),
+                "_ajax_nonce": lpagery_ajax_object_modal.nonce
+            };
+            jQuery.ajax({
+                "method": "get",
+                "url": lpagery_ajax_object_modal.ajax_url,
+                "data": ajaxDataPostType,
+                "success": function (response) {
+                    let url = "";
+                    url = 'edit.php?post_type=' + response + '&lpagery_process=' + process_id + '&orderby=modified&order=desc'
+                    $('#lpagery_created_page_link').prop('href', url)
+                }
+            });
+
 
         }
 
@@ -145,14 +185,13 @@ jQuery(function ($) {
         }
 
 
-        function createPage(data, index, process_id, retry_count) {
+        function createPage(element, index, process_id, retry_count, total_count) {
             if (canceled) {
                 return false;
             }
 
             var fields = $("#lpagery_page_generation_grid").jsGrid("option", "fields");
 
-            let element = data[index];
             let prepared_data = prepare_grid_data(fields, element, "lpagery_row_id");
             let jsonString = JSON.stringify(prepared_data);
 
@@ -169,117 +208,90 @@ jQuery(function ($) {
                 "_ajax_nonce": lpagery_ajax_object_modal.nonce
             };
 
-            jQuery.ajax({
-                "method": "post",
-                "url": lpagery_ajax_object_modal.ajax_url,
-                "data": ajaxData,
-                "error": function (response, textStatus) {
-                    if (!retry_count) {
-                        retry_count = 1
-                    }
-
-                    if (retry_values.get(retry_count)) {
-                        let retry_millis = retry_values.get(retry_count)
-                        $('#lpagery_pause_error').html("Page creation failed with status code " + response.status + ". Retry attempt " + retry_count + "/" + retry_values.size)
-                        $('#lpagery_pause_error').show()
-                        setTimeout(function () {
-                            retry_count++
-                            createPage(data, index, undefined, retry_count)
-                        }, retry_millis)
-
-                    } else {
-                        console.error(response)
-                        console.error(response.responseText)
-                        onError("Status : " + textStatus + " " + response.status, response.responseText);
-                    }
-
-                },
-                "success": function (response) {
-                    let parsed;
-                    $('#lpagery_pause_error').hide()
-                    try {
-                        try {
-                            parsed = JSON.parse(response)
-                        } catch (e) {
-                            const startIndex = response.indexOf('{');
-                            const endIndex = response.lastIndexOf('}');
-
-                            if (startIndex === -1 || endIndex === -1 || startIndex >= endIndex) {
-                                throw e; // No braces found or invalid order
-                            }
-
-                            response = response.slice(startIndex, endIndex + 1);
-                            parsed = JSON.parse(response)
+            return new Promise((resolve, reject) => {
+                jQuery.ajax({
+                    "method": "post",
+                    "url": lpagery_ajax_object_modal.ajax_url,
+                    "data": ajaxData,
+                    "error": function (response, textStatus) {
+                        if (!retry_count) {
+                            retry_count = 1
                         }
 
-                        if (!parsed.success) {
-                            console.error(parsed.exception)
-                            onError(parsed.exception);
+                        if (retry_values.get(retry_count)) {
+                            let retry_millis = retry_values.get(retry_count)
+                            $('#lpagery_pause_error').html("Page creation failed with status code " + response.status + ". Retry attempt " + retry_count + "/" + retry_values.size)
+                            $('#lpagery_pause_error').show()
+                            setTimeout(function () {
+                                retry_count++
+                                createPage(element, index, process_id, retry_count, total_count)
+                            }, retry_millis)
+
+                        } else {
+                            console.error(response)
+                            console.error(response.responseText)
+                            onError("Status : " + textStatus + " " + response.status, response.responseText);
+                            reject();
+                        }
+
+                    },
+                    "success": function (response) {
+                        let parsed;
+                        $('#lpagery_pause_error').hide()
+                        try {
+                            try {
+                                parsed = JSON.parse(response)
+                            } catch (e) {
+                                const startIndex = response.indexOf('{');
+                                const endIndex = response.lastIndexOf('}');
+
+                                if (startIndex === -1 || endIndex === -1 || startIndex >= endIndex) {
+                                    throw e; // No braces found or invalid order
+                                }
+
+                                response = response.slice(startIndex, endIndex + 1);
+                                parsed = JSON.parse(response)
+                            }
+
+                            if (!parsed.success) {
+                                console.error(parsed.exception)
+                                onError(parsed.exception);
+                                reject();
+                                return;
+                            }
+
+
+                            if (parsed.mode === "created") {
+                                created++;
+                                $('#lpagery_pagestatus_create').html("Created: <b>" + created + " </b>")
+                            }
+                            if (parsed.mode === "updated") {
+                                updated++;
+                                $('#lpagery_pagestatus_update').html("Updated: <b>" + updated + " </b>")
+                            }
+                            let sum = created + updated;
+                            $('#lpagery_pagestatus_total').html("Processed <b>" + sum + "</b> of <b>" + total_count + "</b> Pages")
+
+                        } catch (e) {
+                            console.error(e)
+                            console.error(response)
+                            onError(e, response);
+                            reject();
                             return;
                         }
-
-
-                        if (parsed.mode === "created") {
-                            created++;
-                            $('#lpagery_pagestatus_create').html("Created: <b>" + created + " </b>")
-                        }
-                        if (parsed.mode === "updated") {
-                            updated++;
-                            $('#lpagery_pagestatus_update').html("Updated: <b>" + updated + " </b>")
-                        }
-                        let index_to_show = index + 1;
-                        $('#lpagery_pagestatus_total').html("Processed <b>" + index_to_show + "</b> of <b>" + data.length + "</b> Pages")
-
-                    } catch (e) {
-                        console.error(e)
-                        console.error(response)
-                        onError(e, response);
-                        return;
+                        resolve(parsed);
                     }
 
-                    if (index === (data.length - 1) || (($("#lpagery_preview-mode").is(':checked')))) {
-                        uploadFinished()
-                        var ajaxDataPostType = {
-                            "action": 'lpagery_get_post_type',
-                            "post_id": $('#lpagery_template_path').val(),
-                            "_ajax_nonce": lpagery_ajax_object_modal.nonce
-                        };
-                        jQuery.ajax({
-                            "method": "get",
-                            "url": lpagery_ajax_object_modal.ajax_url,
-                            "data": ajaxDataPostType,
-                            "success": function (response) {
-                                let url = "";
-                                url = 'edit.php?post_type=' + response + '&lpagery_process=' + process_id + '&orderby=modified&order=desc'
-
-
-                                $('#lpagery_created_page_link').prop('href', url)
-                            }
-                        });
-                        return;
-                    }
-                    if (index > 0 && index % 50 === 0) {
-                        $('#lpagery_pause').show()
-                        setTimeout(function () {
-                            createPage(data, ++index, process_id);
-                        }, 5000)
-                    } else {
-                        $('#lpagery_pause').hide()
-                        wait_for_ram_if_needed(parsed.used_memory).then(function () {
-                            createPage(data, ++index, process_id);
-                        })
-                    }
-                }
-
-            })
-
+                })
+            });
         }
 
-        function wait_for_ram_if_needed(used_memory) {
+        function wait_for_ram_if_needed(used_memory, retry) {
 
             const USAGE_PERCENT_THRESHOLD = 85;
             const USAGE_PERCENT_THRESHOLD_RETRY = 75;
-            if (used_memory) {
+
+            if (used_memory && !retry) {
                 if (canceled || finished || ram_protection_ignored || used_memory.percent < USAGE_PERCENT_THRESHOLD) {
                     refresh_ram_info(used_memory, false);
                     return Promise.resolve();
@@ -303,7 +315,7 @@ jQuery(function ($) {
                     if (ram_info.percent > USAGE_PERCENT_THRESHOLD_RETRY && !ram_protection_ignored) {
                         refresh_ram_info(ram_info, true);
                         setTimeout(function () {
-                            resolve(wait_for_ram_if_needed(ram_info));
+                            resolve(wait_for_ram_if_needed(ram_info, true));
                         }, 1000);
                     } else {
                         refresh_ram_info(ram_info, false);
@@ -317,7 +329,7 @@ jQuery(function ($) {
 
 
         function refresh_ram_info(memory_data, exceeded) {
-            if (!memory_data.limit || memory_data.limit <= 0) {
+            if (!memory_data.limit || memory_data.limit <= 0 || !exceeded) {
                 $('#lpagery_ram_status').hide()
                 return
             }
@@ -377,19 +389,19 @@ jQuery(function ($) {
                     headers.unshift(lpagery_id_column)
                 }
             }
-            let ignore_fields ;
+            let ignore_fields;
             $('#lpagery_max_placeholders_free').hide();
             $('#lpagery_max_placeholders_standard').hide();
             let allowedPlaceholders = JSON.parse(lpagery_ajax_object_modal.allowed_placeholders);
             if (allowedPlaceholders) {
                 if (allowedPlaceholders.plan === "free") {
                     ignore_fields = allowedPlaceholders.placeholders
-                    if(headers.slice(allowedPlaceholders.placeholders)) {
+                    if (headers.slice(allowedPlaceholders.placeholders)) {
                         $('#lpagery_max_placeholders_free').show()
                     }
                 } else if (allowedPlaceholders.plan === "standard") {
                     ignore_fields = allowedPlaceholders.placeholders
-                    if(headers.slice(allowedPlaceholders.placeholders)) {
+                    if (headers.slice(allowedPlaceholders.placeholders)) {
                         $('#lpagery_max_placeholders_standard').show()
                     }
                 }
@@ -433,78 +445,92 @@ jQuery(function ($) {
 
             let count = 0;
             return headers.map(headerValue => {
-                if (!lpagery_ajax_object_modal.is_free_plan && lpagery_ajax_object_modal.is_extended_plan && image_processing_enabled) {
+                if (!lpagery_ajax_object_modal.is_free_plan && lpagery_ajax_object_modal.is_extended_plan) {
                     if (isImageColumn(headerValue)) {
-                        let replaced_header_value = headerValue.replaceAll(".", "\u2024")
-                        return {
-                            "name": replaced_header_value,
-                            "sorting": false,
-                            headerTemplate: function () {
-                                let image_data = get_image_url_data(headerValue);
-                                let first_result = image_data[0];
-                                if (first_result && first_result.url) {
-                                    var url = first_result.url;
-                                    return $('<img  src="' + url + '" alt="image" "width="42" height="42" title="' + headerValue + '">')
-                                } else {
-                                    let not_found_imd = lpagery_ajax_object_modal.plugin_dir + "/../assets/img/image-not-found-icon.png"
-                                    return $('<img class="lpagery_img_not_found" src="' + not_found_imd + '" alt="image" "width="42" height="42" title="No image with name ' + headerValue + ' found">')
-                                }
-
-                            },
-                            "type": "text",
-
-                            itemTemplate: function (value, row_item) {
-                                let lpagery_row_id = row_item.lpagery_row_id;
-                                let image_data_cache = image_data_cache_container[headerValue]
-                                if (!value) {
-                                    value = row_item[headerValue]
-
-                                }
-                                if (image_data_cache == null || image_data_cache.length === 0) {
-                                    let data = $("#lpagery_page_generation_grid").jsGrid("option", "data");
-                                    let prepared_data = data.map(element => prepare_grid_data(headers, element));
-                                    image_data_cache = get_image_url_data(headerValue, (prepared_data));
-                                    image_data_cache_container[headerValue] = image_data_cache;
-                                }
-                                let image_data;
-                                let cached_image_value = image_data_cache_container[headerValue].find(element => element.lpagery_row_id == lpagery_row_id);
-
-                                if (cached_image_value == null) {
-                                    let prepareGridData = prepare_grid_data(headers, row_item);
-                                    image_data = get_image_url_data(headerValue, [prepareGridData])[0]
-                                    image_data_cache_container[headerValue].push(image_data)
-
-                                } else {
-                                    image_data = cached_image_value;
-                                }
-
-                                if (!image_data.url) {
-                                    let not_found_imd = lpagery_ajax_object_modal.plugin_dir + "/../assets/img/image-not-found-icon.png"
-                                    return '<img class="lpagery_img_not_found" style="opacity: 0.4" src="' + not_found_imd + '" alt="image" "width="42" height="42">'
-                                }
-
-                                if (headers.some(it => value.toLowerCase().includes("{" + it.toLowerCase() + "}"))) {
-                                    if (image_data.image_exists) {
-                                        return '<div class="lpagery-badge-container">\n' +
-                                            '        <a href="#">\n' +
-                                            '            <span class="lpagery-badge"><i class="fa-solid fa-file" style=" color: #3242D7DB;" title="An image with the name ' + image_data.file_name + ' already exists in your media library. The existing image will be used"></i></span>\n' +
-                                            '            <img src="' + image_data.url + '"  alt="" "width="42" height="42"/>\n' +
-                                            '        </a>\n' +
-                                            '    </div>'
+                        if (image_processing_enabled) {
+                            let replaced_header_value = headerValue.replaceAll(".", "\u2024")
+                            return {
+                                "name": replaced_header_value,
+                                "sorting": false,
+                                headerTemplate: function () {
+                                    let image_data = get_image_url_data(headerValue);
+                                    let first_result = image_data[0];
+                                    if (first_result && first_result.url) {
+                                        var url = first_result.url;
+                                        return $('<img  src="' + url + '" alt="image" "width="42" height="42" title="' + headerValue + '">')
                                     } else {
-                                        return '<div class="lpagery-badge-container">\n' +
-                                            '        <a href="#">\n' +
-                                            '            <span class="lpagery-badge"><i class="fa-solid fa-copy" style=" color: #3242D7DB;" title="This image will be copied and placed to your media library having the name ' + image_data.file_name + '. The metadata of the image will be replaced accordingly to the defined placeholders"></i></span>\n' +
-                                            '            <img src="' + image_data.url + '"  alt="" "width="42" height="42"/>\n' +
-                                            '        </a>\n' +
-                                            '    </div>'
+                                        let not_found_imd = lpagery_ajax_object_modal.plugin_dir + "/../assets/img/image-not-found-icon.png"
+                                        return $('<img class="lpagery_img_not_found" src="' + not_found_imd + '" alt="image" "width="42" height="42" title="No image with name ' + headerValue + ' found">')
+                                    }
+
+                                },
+                                "type": "text",
+
+                                itemTemplate: function (value, row_item) {
+                                    let lpagery_row_id = row_item.lpagery_row_id;
+                                    let image_data_cache = image_data_cache_container[headerValue]
+                                    if (!value) {
+                                        value = row_item[headerValue]
 
                                     }
+                                    if (image_data_cache == null || image_data_cache.length === 0) {
+                                        let data = $("#lpagery_page_generation_grid").jsGrid("option", "data");
+                                        let prepared_data = data.map(element => prepare_grid_data(headers, element));
+                                        image_data_cache = get_image_url_data(headerValue, (prepared_data));
+                                        image_data_cache_container[headerValue] = image_data_cache;
+                                    }
+                                    let image_data;
+                                    let cached_image_value = image_data_cache_container[headerValue].find(element => element.lpagery_row_id == lpagery_row_id);
+
+                                    if (cached_image_value == null) {
+                                        let prepareGridData = prepare_grid_data(headers, row_item);
+                                        image_data = get_image_url_data(headerValue, [prepareGridData])[0]
+                                        image_data_cache_container[headerValue].push(image_data)
+
+                                    } else {
+                                        image_data = cached_image_value;
+                                    }
+
+                                    if (!image_data.url) {
+                                        let not_found_imd = lpagery_ajax_object_modal.plugin_dir + "/../assets/img/image-not-found-icon.png"
+                                        return '<img class="lpagery_img_not_found" style="opacity: 0.4" src="' + not_found_imd + '" alt="image" "width="42" height="42">'
+                                    }
+
+                                    if (headers.some(it => value.toLowerCase().includes("{" + it.toLowerCase() + "}"))) {
+                                        if (image_data.image_exists) {
+                                            return '<div class="lpagery-badge-container">\n' +
+                                                '        <a href="#">\n' +
+                                                '            <span class="lpagery-badge"><i class="fa-solid fa-file" style=" color: #3242D7DB;" title="An image with the name ' + image_data.file_name + ' already exists in your media library. The existing image will be used"></i></span>\n' +
+                                                '            <img src="' + image_data.url + '"  alt="" "width="42" height="42"/>\n' +
+                                                '        </a>\n' +
+                                                '    </div>'
+                                        } else {
+                                            return '<div class="lpagery-badge-container">\n' +
+                                                '        <a href="#">\n' +
+                                                '            <span class="lpagery-badge"><i class="fa-solid fa-copy" style=" color: #3242D7DB;" title="This image will be copied and placed to your media library having the name ' + image_data.file_name + '. The metadata of the image will be replaced accordingly to the defined placeholders"></i></span>\n' +
+                                                '            <img src="' + image_data.url + '"  alt="" "width="42" height="42"/>\n' +
+                                                '        </a>\n' +
+                                                '    </div>'
+
+                                        }
+                                    }
+                                    return '<img src="' + image_data.url + '" alt="image" "width="42" height="42" style="margin-top:18px">'
                                 }
-                                return '<img src="' + image_data.url + '" alt="image" "width="42" height="42" style="margin-top:18px">'
                             }
+                        } else {
+                            Toastify({
+                                text: 'It looks like you\'d like to use image processing. To get started, please enable it in your settings.',
+                                duration: 6000,
+                                close: true,
+                                gravity: "top", // `top` or `bottom`
+                                position: "center", // `left`, `center` or `right`
+                                style: {
+                                    background: "linear-gradient(to right, #4f87b7, #73c4b6)",
+                                }
+                            }).showToast();
                         }
                     }
+
 
                 }
                 if (headerValue === "lpagery_id") {
@@ -539,7 +565,7 @@ jQuery(function ($) {
                     }
 
                 }
-                console.log(ignore_fields);
+
                 if (ignore_fields && count >= ignore_fields) {
                     return {
                         "name": (headerValue.replaceAll(".", "\u2024")),
@@ -728,7 +754,7 @@ jQuery(function ($) {
         $.lpageryShowModal = function showModal(headersFields, data) {
             $('#lpagery_input_not_unique').hide();
             let distinct_names = [...new Set(headersFields.map(obj => obj.name.toLowerCase()))];
-            if(headersFields.length !== distinct_names.length) {
+            if (headersFields.length !== distinct_names.length) {
                 $('#lpagery_input_not_unique').show();
                 $.lpageryToggleRotating($('#lpagery_accept'), false);
                 $.lpageryToggleRotating($('#lpagery_next'), false)

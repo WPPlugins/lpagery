@@ -127,6 +127,10 @@ Absolutely not! We designed LPagery to be easy to use. And if you encounter any 
 
 == Changelog ==
 
+= 1.2.13 - 2023-10-03 =
+* Fix: use iterative approach to create pages to prevent performance issues on large datasets
+* Feat: show hint if input file contains image-column and image processing is disabled
+
 = 1.2.12 - 2023-09-28 =
 * Feat: add freemius menu
 * Fix: regex for detect placeholders inside html to prevent broken pages created

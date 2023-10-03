@@ -80,21 +80,50 @@ jQuery(function ($) {
     }
 
     var canceled = false;
-    $('#lpagery_accept_update').on('click', function () {
+    $('#lpagery_accept_update').on('click', async function () {
         canceled = false;
         $.lpageryToggleRotating($('#lpagery_accept_update'), true);
 
         var data = $("#lpagery_page_update_grid").jsGrid("option", "data");
+        for (let index in data) {
+            if (canceled) {
+                break;
+            }
+            let current = data[index];
 
-        createPage(data, 0)
+            if (index > 0 && index % 200 === 0) {
+                $('#lpagery_pause').show()
+                await new Promise(resolve => setTimeout(resolve, 7000));
+            }
+
+            $('#lpagery_pause').hide()
+            let result = await createPage(current, index++, data.length);
+            if ((($("#lpagery_preview-mode").is(':checked')))) {
+                break;
+            }
+        }
+        uploadFinished()
+        var ajaxDataPostType = {
+            "action": 'lpagery_get_post_type',
+            "post_id": update_post_id,
+            "_ajax_nonce": lpagery_ajax_object_update_modal.nonce
+        };
+        jQuery.ajax({
+            "method": "get",
+            "url": lpagery_ajax_object_update_modal.ajax_url,
+            "data": ajaxDataPostType,
+            "success": function (response) {
+                $('#lpagery_updated_page_link').prop('href', 'edit.php?post_type=' + response + '&lpagery_template=' + update_post_id + '&orderby=date&order=desc')
+            }
+        });
+
 
     })
 
-    function createPage(data, index) {
+    function createPage(current_data, index, total) {
         if (canceled) {
             return false;
         }
-        let current_data = data[index];
 
         let id = current_data.id;
 
@@ -103,48 +132,36 @@ jQuery(function ($) {
             "post_id": id,
             "_ajax_nonce": lpagery_ajax_object_update_modal.nonce
         };
-        jQuery.ajax({
-            "method": "post",
-            "url": lpagery_ajax_object_modal.ajax_url,
-            "data": ajax_data_update,
-            "success": function (response) {
-                try {
-                    let parsed = JSON.parse(response)
-                    if (!parsed.success) {
-                        console.error(parsed.exception)
-                        onError(parsed.exception);
+        return new Promise((resolve, reject) => {
+            jQuery.ajax({
+                "method": "post",
+                "url": lpagery_ajax_object_modal.ajax_url,
+                "data": ajax_data_update,
+                "success": function (response) {
+                    try {
+                        let parsed = JSON.parse(response)
+                        if (!parsed.success) {
+                            console.error(parsed.exception)
+                            onError(parsed.exception);
+                            reject();
+                            return;
+                        }
+                        resolve();
+                    } catch (e) {
+                        console.error(e)
+                        console.error(response)
+                        onError(e, response);
+                        reject();
                         return;
                     }
-                } catch (e) {
-                    console.error(e)
-                    console.error(response)
-                    onError(e, response);
-                    return;
-                }
-                let index_to_show = index + 1;
+                    let index_to_show = index + 1;
 
-                $('#lpagery_pagestatus_update_update').html("Updated <b>" + index_to_show + "</b> of <b>" + data.length + "</b> Pages")
-                if (index === (data.length - 1) ) {
-                    uploadFinished()
-                    var ajaxDataPostType = {
-                        "action": 'lpagery_get_post_type',
-                        "post_id": update_post_id,
-                        "_ajax_nonce": lpagery_ajax_object_update_modal.nonce
-                    };
-                    jQuery.ajax({
-                        "method": "get",
-                        "url": lpagery_ajax_object_update_modal.ajax_url,
-                        "data": ajaxDataPostType,
-                        "success": function (response) {
-                            $('#lpagery_updated_page_link').prop('href', 'edit.php?post_type=' + response + '&lpagery_template=' + update_post_id +  '&orderby=date&order=desc')
-                        }
-                    });
+                    $('#lpagery_pagestatus_update_update').html("Updated <b>" + index_to_show + "</b> of <b>" + total + "</b> Pages")
                 }
-                createPage(data, ++index);
-
-            }
-        })
+            })
+        });
     }
+
     function uploadFinished() {
         canceled = true;
         $('#lpagery_error-area-update').hide();

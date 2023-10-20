@@ -21,6 +21,9 @@ class LPageryPagebuilderHandler
         if (in_array('vcv-pageContent', $post_meta_keys)) {
             self::lpagery_handle_visual_composer($sourcePostId, $targetPostId, $params);
         }
+        if (in_array('mfn-page-items', $post_meta_keys)) {
+            self::lpagery_handle_bebuilder($sourcePostId, $targetPostId, $params);
+        }
     }
 
     /**
@@ -78,5 +81,21 @@ class LPageryPagebuilderHandler
                 add_post_meta($targetPostId, "vcv-pageContent", rawurlencode($meta_value));
             }
         }
+    }
+
+    private static function lpagery_handle_bebuilder($sourcePostId, $targetPostId, $params)
+    {
+        $preview_meta_value = get_post_meta($sourcePostId, "mfn-builder-preview", true);
+        $preview_meta_value = maybe_unserialize(base64_decode($preview_meta_value));
+        $preview_meta_value = LPagerySubstitutionHandler::lpagery_substitute($params, $preview_meta_value);
+        delete_post_meta($targetPostId, "mfn-builder-preview");
+        add_post_meta($targetPostId, "mfn-builder-preview", base64_encode(maybe_serialize($preview_meta_value)));
+
+
+        $items_meta_value = get_post_meta( $sourcePostId, "mfn-page-items", true);
+        $items_meta_value = maybe_unserialize(base64_decode($items_meta_value));
+        $items_meta_value = LPagerySubstitutionHandler::lpagery_substitute($params, $items_meta_value);
+        delete_post_meta($targetPostId, "mfn-page-items");
+        add_post_meta($targetPostId, "mfn-page-items", base64_encode(maybe_serialize($items_meta_value)));
     }
 }

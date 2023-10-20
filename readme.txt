@@ -4,7 +4,7 @@ Tags: page generator, bulk page, programmatic seo, local seo, bulk post creator
 Requires at least: 5.0.2
 Tested up to: 6.3.1
 Requires PHP: 7.2
-Stable tag: 1.2.12
+Stable tag: 1.2.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -126,6 +126,10 @@ If you own a business with your customers in a local area (e.g. Stores, Handyman
 Absolutely not! We designed LPagery to be easy to use. And if you encounter any issues feel free to contact us and we will help you with your problem!
 
 == Changelog ==
+
+= 1.2.14 - 2023-10-20 =
+* Feat: add support for BeBuilder
+
 
 = 1.2.13 - 2023-10-03 =
 * Fix: use iterative approach to create pages to prevent performance issues on large datasets

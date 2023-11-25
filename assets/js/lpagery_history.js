@@ -46,7 +46,7 @@ jQuery(function ($) {
 
             editing: true,
             pageIndex: 1,
-            pageSize: 7,
+            pageSize: 15,
             pageButtonCount: 3,
             pagerFormat: "{first} {prev} {pages} {next} {last}    {pageIndex} of {pageCount}",
             pagePrevText: "Prev",
@@ -90,6 +90,7 @@ jQuery(function ($) {
                                 "user_id": element.user_id,
                                 "post_id": element.post_id,
                                 "id": element.id,
+                                "deleted" : element.post.deleted,
                                 "post_count": element.post_count,
                                 "purpose": element.display_purpose,
                                 "created": element.created,
@@ -122,6 +123,10 @@ jQuery(function ($) {
                     visible: false
                 },
                 {
+                    name: "deleted",
+                    visible: false
+                },
+                {
                     name: "purpose",
                     "title": "Purpose",
                     type: "text",
@@ -134,7 +139,7 @@ jQuery(function ($) {
                 {
                     name: "user_id",
                     editing: false,
-                    width: 100,
+                    width: 60,
                     title: "User",
                     filtercss: "lpagery-history-filter lpagery-history-filter-user",
                     type: "select",
@@ -156,23 +161,26 @@ jQuery(function ($) {
                     textField: "post_title",
                     valueType: "number",
                     itemTemplate: function (value, item) {
+                        if(item.deleted) {
+                            return item.post_title;
+                        }
                         return $("<a>").attr("href", item.post_permalink).text(item.post_title);
                     }
                 },
                 {
-                    name: "post_count", title: "#", width: 30, itemTemplate: function (value, item) {
+                    name: "post_count", title: "#", width: 10, itemTemplate: function (value, item) {
                         return $("<a>").attr("href", 'edit.php?post_type=' + item.post_type + '&lpagery_process=' + item.id + '&orderby=date&order=desc').text(value);
 
                     }
                 },
-                {name: "created", width: 100, title: "Date"},
+                {name: "created", width: 50, title: "Date"},
 
                 {
-                    type: "control", editButton: false, deleteButton: false, width: 80,
+                    type: "control", editButton: false, deleteButton: false, width: 50,
                     itemTemplate: function (value, item) {
                         var $result = jsGrid.fields.control.prototype.itemTemplate.apply(this, arguments);
 
-                        var $customButton = $("<button>").attr({class: "customGridEditbutton jsgrid-button jsgrid-edit-button"})
+                        var $customButtonEdit = $("<button>").attr({class: "customGridEditbutton jsgrid-button jsgrid-edit-button"})
                             .click(function (e) {
                                 $.lpagery_load_update_process(item.id)
                                 $('#lpagery_anchor_dashboard').click();
@@ -229,6 +237,7 @@ jQuery(function ($) {
                         var $customButtonDelete = $("<button>").attr({class: "customGridEditbutton jsgrid-button jsgrid-delete-button lpagery-process-delete-button"})
                             .click(function (e) {
                                 $(".check-center").hide();
+                                $('.fadeout').css({pointerEvents: "auto"})
                                 $('.fadeout').css('opacity', '')
                                 delete_process_id = item.id;
                                 deletion_cancelled = false;
@@ -266,7 +275,11 @@ jQuery(function ($) {
                                 e.stopPropagation()
 
                             });
-                        return $result.add($customButton).add($customButtonDownload).add($customButtonDelete).add($customButtonShortcode);
+                        console.log(item);
+                        if(!item.deleted) {
+                            $result = $result.add($customButtonEdit)
+                        }
+                        return $result.add($customButtonDownload).add($customButtonDelete).add($customButtonShortcode);
 
 
                     }
@@ -342,7 +355,7 @@ jQuery(function ($) {
             function (response) {
 
                 $('#lpagery_pagestatus_delete').html("Deleted Page <b>" + (index + 1) + "</b> of <b>" + data.length + "</b>")
-                if (index === (data.length - 1)) {
+                if (index === (data.length - 1) || data.length === 0) {
                     delete_process()
                     jQuery('.fadeout').fadeTo(700, 0.2);
                     $(".check-center").hide();
@@ -361,6 +374,11 @@ jQuery(function ($) {
         let delete_pages = $('#lpagery_delete_pages_check').is(':checked');
         if (!delete_pages) {
             delete_process();
+            jQuery('.fadeout').fadeTo(700, 0.2);
+            $(".check-center").hide();
+            $('.check-center').show();
+            jQuery('.fadeout').css({pointerEvents: "none"})
+
         } else {
             deletion_started = true;
             var ajaxData = {

@@ -200,6 +200,7 @@ jQuery(function ($) {
                     return {
                         "_ajax_nonce": lpagery_ajax_object_root.nonce,
                         action: 'lpagery_get_processes_by_post',
+                        term: params.term,
                         post_id: post_id || $('#lpagery_template_path').val()
                     };
 
@@ -546,6 +547,7 @@ jQuery(function ($) {
                 $("#lpagery_pro_container").hide();
                 $("#lpagery_presets_container").hide();
                 $("#lpagery_history_container").hide();
+                $("#lpagery-sidebar").show();
 
                 break;
             }
@@ -555,6 +557,7 @@ jQuery(function ($) {
                 $("#lpagery_pro_container").hide();
                 $("#lpagery_presets_container").hide();
                 $("#lpagery_history_container").hide();
+                $("#lpagery-sidebar").show();
 
                 break;
             }
@@ -564,6 +567,7 @@ jQuery(function ($) {
                 $("#lpagery_pro_container").show();
                 $("#lpagery_presets_container").hide();
                 $("#lpagery_history_container").hide();
+                $("#lpagery-sidebar").show();
 
                 break;
             }
@@ -573,6 +577,7 @@ jQuery(function ($) {
                 $("#lpagery_pro_container").hide();
                 $("#lpagery_presets_container").hide();
                 $("#lpagery_history_container").show();
+                $("#lpagery-sidebar").hide();
                 break;
             }
         }

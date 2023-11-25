@@ -1,4 +1,4 @@
-<div class="Main" data-title="Settings">
+<div class="Main  lpagery-container-with-sidebar" data-title="Settings">
     <div id="lpagery_settings_container">
 
         <div license="extended" class="license-needed">

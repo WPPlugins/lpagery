@@ -1,4 +1,4 @@
-<div class="lpagery-sidebar">
+<div class="lpagery-sidebar" id="lpagery-sidebar">
     <?php 
 ?>
     <a target="_blank" href="https://www.youtube.com/watch?v=yvfAxmKavzk" class="sidebar-block" id="lpagery_docs-link">

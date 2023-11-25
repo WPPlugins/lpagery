@@ -1,5 +1,5 @@
-<div class="Main" data-title="History">
-    <div class="license-needed license-needed-fadeout" license="extended" id="lpagery_history_container">
+<div class="Main lpagery-container-without-sidebar" data-title="History">
+    <div class="license-needed license-needed-fadeout" license="extended" id="lpagery_history_container" style="width: 1000px">
         <img style="width: 40px;" class="img-pro"
              src="<?php echo plugin_dir_url(dirname(__FILE__)) . '/../assets/img/pro.svg'; ?>">
         <p>

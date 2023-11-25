@@ -415,7 +415,16 @@
     border-radius: 5px;
     box-shadow: 0px 1px 10px rgba(23, 57, 97, 0.1);
     padding: 20px;
+
+}
+
+.lpagery-container-with-sidebar {
     max-width: 700px;
+}
+
+.lpagery-container-without-sidebar {
+    max-width: 1800px;
+    text-align: center;
 }
 
 
@@ -1306,4 +1315,11 @@
 .lpagery-tooltip-btn:hover::before {
     opacity: 1; /* Show the tooltip on button hover */
     z-index: 99999999;
+}
+
+
+.jsgrid-cell {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-size: 15px;
 }

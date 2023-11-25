@@ -1,7 +1,7 @@
 <!-- Form to handle the upload - The enctype value here is very important -->
 
 
-<div class="Main" data-title="Welcome to LPagery" style="text-align: center">
+<div class="Main lpagery-container-with-sidebar" data-title="Welcome to LPagery" style="text-align: center">
 
 
     <div class=" license-needed" license="extended">

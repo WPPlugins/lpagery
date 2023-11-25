@@ -418,7 +418,7 @@ class LPageryDao
 
         $table_name_process = $wpdb->prefix . 'lpagery_process';
 
-        return $wpdb->get_results("SELECT p.id, p.post_title FROM $wpdb->posts p where post_status = 'publish' and exists(select pr.id from $table_name_process pr where pr.post_id = p.id )");
+        return $wpdb->get_results("SELECT p.id, p.post_title FROM $wpdb->posts p where post_status in ('publish', 'draft','private', 'trash') and exists(select pr.id from $table_name_process pr where pr.post_id = p.id )");
     }
 
     public static function lpagery_get_posts_by_process($process_id)
@@ -449,5 +449,23 @@ class LPageryDao
         global $wpdb;
         $table_name_process_post = $wpdb->prefix . 'lpagery_process_post';
         $wpdb->delete($table_name_process_post, array("lpagery_process_id" => $process_id, "post_id" => $post_id));
+    }
+
+    public static function lpagery_is_post_template_with_created_posts($post_id) {
+        global $wpdb;
+        $table_name_process = $wpdb->prefix . 'lpagery_process';
+        $table_name_process_post = $wpdb->prefix . 'lpagery_process_post';
+
+        $prepare = $wpdb->prepare(
+            "select exists(select lpp.id
+              from $table_name_process_post lpp
+                       inner join $wpdb->posts p on p.ID = lpp.post_id
+                       inner join $table_name_process lp on lp.id = lpp.lpagery_process_id
+              where p.post_status != 'trash'
+                and lp.post_id = %s) as created_page_exists", $post_id
+        );
+
+        error_log( json_encode($wpdb->get_results($prepare)[0]->created_page_exists));
+        return filter_var($wpdb->get_results($prepare)[0]->created_page_exists, FILTER_VALIDATE_BOOLEAN);
     }
 }

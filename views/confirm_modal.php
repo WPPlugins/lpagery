@@ -79,7 +79,7 @@
 
             </div>
         </div>
-        <a href="edit.php?post_type=page&orderby=date&order=desc" id="lpagery_created_page_link">Go to the <span id="lpagery_create_update_text_link">created</span>
+        <a href="edit.php?post_type=page&orderby=date&order=desc&lang=all" id="lpagery_created_page_link">Go to the <span id="lpagery_create_update_text_link">created</span>
             Pages</a>
         <a href="" id="lpagery_close-modal">Close</a>
     </div>

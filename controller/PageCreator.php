@@ -5,6 +5,7 @@ require_once plugin_dir_path( __FILE__ ) . 'SubstitutionHandler.php';
 require_once plugin_dir_path( __FILE__ ) . 'PagebuilderHandler.php';
 require_once plugin_dir_path( __FILE__ ) . 'SeoPluginHandler.php';
 require_once plugin_dir_path( __FILE__ ) . 'InputParamProvider.php';
+require_once plugin_dir_path( __FILE__ ) . 'WpmlHandler.php';
 require_once plugin_dir_path( __FILE__ ) . '../data/LPageryDao.php';
 require_once plugin_dir_path( __FILE__ ) . '../utils/Utils.php';
 class LPageryPageCreator
@@ -24,7 +25,7 @@ class LPageryPageCreator
             $lpagery_id = $json_data["lpagery_id"];
         }
         list( $parentId, $categories, $tags, $slug, $status ) = LPageryUtils::lpagery_extract_post_settings( $post_settings );
-        $params = LPageryInputParamProvider::lpagery_provide_input_params( $json_data, $process_id );
+        $params = LPageryInputParamProvider::lpagery_provide_input_params( $json_data, $process_id, $source_post->ID );
         $replaced = LPagerySubstitutionHandler::lpagery_substitute( $params, $source_post->post_content );
         $replaced_filtered = LPagerySubstitutionHandler::lpagery_substitute( $params, $source_post->post_content_filtered );
         $replaced_title = LPagerySubstitutionHandler::lpagery_substitute( $params, $source_post->post_title );
@@ -65,6 +66,7 @@ class LPageryPageCreator
             $lpagery_id,
             $post_id
         );
+        LPageryWpmlHandler::lpagery_handle_wpml( $source_post->ID, $post_id );
         return "created";
     }
 

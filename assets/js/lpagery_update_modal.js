@@ -113,7 +113,7 @@ jQuery(function ($) {
             "url": lpagery_ajax_object_update_modal.ajax_url,
             "data": ajaxDataPostType,
             "success": function (response) {
-                $('#lpagery_updated_page_link').prop('href', 'edit.php?post_type=' + response + '&lpagery_template=' + update_post_id + '&orderby=date&order=desc')
+                $('#lpagery_updated_page_link').prop('href', 'edit.php?post_type=' + response + '&lpagery_template=' + update_post_id + '&orderby=date&order=desc&lang=all')
             }
         });
 

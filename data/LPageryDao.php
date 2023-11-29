@@ -111,9 +111,7 @@ class LPageryDao
             return null;
         }
 
-        $first_result = $results[0];
-
-        return (array)$first_result;
+        return $results;
     }
 
     public static function lpagery_search_attachment_by_id($id)

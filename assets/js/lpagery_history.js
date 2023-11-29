@@ -169,7 +169,7 @@ jQuery(function ($) {
                 },
                 {
                     name: "post_count", title: "#", width: 10, itemTemplate: function (value, item) {
-                        return $("<a>").attr("href", 'edit.php?post_type=' + item.post_type + '&lpagery_process=' + item.id + '&orderby=date&order=desc').text(value);
+                        return $("<a>").attr("href", 'edit.php?post_type=' + item.post_type + '&lpagery_process=' + item.id + '&orderby=date&order=desc&lang=all').text(value);
 
                     }
                 },

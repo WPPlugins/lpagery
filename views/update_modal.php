@@ -45,7 +45,7 @@
 
             </div>
         </div>
-        <a href="edit.php?post_type=page&orderby=date&order=desc" id="lpagery_updated_page_link">Go to the updated Pages</a>
+        <a href="edit.php?post_type=page&orderby=date&order=desc&lang=all" id="lpagery_updated_page_link">Go to the updated Pages</a>
         <a href="admin.php?page=lpagery" id="lpagery_close-modal-update">Close</a>
     </div>
 </div>

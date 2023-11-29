@@ -91,7 +91,7 @@ jQuery(function ($) {
                 "data": ajaxDataPostType,
                 "success": function (response) {
                     let url = "";
-                    url = 'edit.php?post_type=' + response + '&lpagery_process=' + process_id + '&orderby=modified&order=desc'
+                    url = 'edit.php?post_type=' + response + '&lpagery_process=' + process_id + '&orderby=modified&order=desc&lang=all'
                     $('#lpagery_created_page_link').prop('href', url)
                 }
             });

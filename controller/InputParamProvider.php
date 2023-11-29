@@ -3,7 +3,7 @@
 require_once plugin_dir_path( __FILE__ ) . '../controller/SettingsController.php';
 class LPageryInputParamProvider
 {
-    public static function lpagery_provide_input_params( $json_data, $process_id )
+    public static function lpagery_provide_input_params( $json_data, $process_id, $source_post_id )
     {
         $keys = array();
         $values = array();
@@ -46,6 +46,36 @@ class LPageryInputParamProvider
         $keys = array_merge( $keys, $source_urls );
         $values = array_merge( $values, $target_urls );
         return array( $keys, $values );
+    }
+    
+    /**
+     * @param $source_post_id
+     * @param array|object $source_attachments
+     * @param array $source_attachment
+     * @return array
+     */
+    private static function get_translated_attachment( $source_post_id, $source_attachments )
+    {
+        $source_attachment = null;
+        $source_language_details = apply_filters( 'wpml_post_language_details', null, $source_post_id );
+        
+        if ( $source_language_details ) {
+            $source_language_code = $source_language_details["language_code"];
+            foreach ( $source_attachments as $one_source_attachment ) {
+                $attachment_lang_details = apply_filters( 'wpml_post_language_details', null, $one_source_attachment->ID );
+                
+                if ( $attachment_lang_details["language_code"] == $source_language_code ) {
+                    $source_attachment = (array) $one_source_attachment;
+                    break;
+                }
+            
+            }
+            if ( !$source_attachment ) {
+                $source_attachment = (array) $source_attachments[0];
+            }
+        }
+        
+        return $source_attachment;
     }
 
 }

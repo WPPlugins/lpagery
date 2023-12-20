@@ -166,7 +166,7 @@ foreach ( $tags as $tag ) {
 
                 <select name="post_status" id="lpagery_post_status" class="js-example-basic-single">
                     <option value="publish" selected>
-                        Published
+                        Publish
                     </option>
                     <option value="draft">
                         Draft
@@ -174,8 +174,21 @@ foreach ( $tags as $tag ) {
                     <option value="private">
                         Private
                     </option>
+                    <option value="future">
+                        Future
+                    </option>
                 </select><br>
             </div>
+
+            <div license="extended" id="lpagery_publish_date-section" class="license-needed" style="margin-top: 25px">
+                <label for="lpagery_publish_date" class="select-label">Set Publish Date
+                </label>
+
+                <input type="datetime-local" class="labels" id="lpagery_publish_date" name="publish_date" size="25"
+                       required>
+                <span id="lpagery_publish_date_error"></span>
+            </div>
+
 
 
             <div id="lpagery_update_existing_data">
@@ -204,7 +217,7 @@ echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
             </div>
 
 
-            <div id="lpagery_modeRadio">
+            <div id="lpagery_modeRadio" style="min-height: 180px">
                 <div id="lpagery_input-radio" license="standard" class="lpagery_radio-buttons license-needed">
                     <h3 id="lpagery_input-heading">
                         7. What input do you want to use?
@@ -255,6 +268,7 @@ echo  plugin_dir_url( dirname( __FILE__ ) ) . '/../assets/img/pro.svg' ;
                 <input type="hidden" id="lpagery_substitution_data" name="substitution_data">
                 <input type="hidden" id="lpagery_categories_txt" name="categories_txt">
             </div>
+
             <div id="lpagery-next-button">
                 <button type="button" value="Next" class="lpagery-button" name="next" id="lpagery_next">
                     <span class="button__text">Next</span>

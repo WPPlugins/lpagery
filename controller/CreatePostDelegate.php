@@ -27,13 +27,15 @@ class LPageryCreatePostDelegate
         $status = 'publish';
         $slug = LPageryCustomSanitizer::lpagery_sanitize_title_with_dashes( $page->post_title );
         $parent_path = null;
+        $datetime = null;
         // $parent_path, $categories, $tags, $slug, $status
         $post_settings = array(
-            "parent"     => $parent_path,
-            "categories" => $categories,
-            "tags"       => $tags,
-            "slug"       => $slug,
-            "status"     => $status,
+            "parent"           => $parent_path,
+            "categories"       => $categories,
+            "tags"             => $tags,
+            "slug"             => $slug,
+            "status"           => $status,
+            "publish_datetime" => $datetime,
         );
         $mode = LPageryPageCreator::lpagery_create_or_update_post(
             $json_decode,

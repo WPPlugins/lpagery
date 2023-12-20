@@ -18,7 +18,7 @@ class LPageryWpmlHandler
 
     }
 
-    public static function wpml_switch_post_language($language, $post_id)
+    private static function wpml_switch_post_language($language, $post_id)
     {
         global $sitepress, $wpdb;
 

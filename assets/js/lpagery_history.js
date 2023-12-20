@@ -275,7 +275,6 @@ jQuery(function ($) {
                                 e.stopPropagation()
 
                             });
-                        console.log(item);
                         if(!item.deleted) {
                             $result = $result.add($customButtonEdit)
                         }

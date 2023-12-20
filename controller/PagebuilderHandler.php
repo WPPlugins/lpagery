@@ -13,7 +13,7 @@ class LPageryPagebuilderHandler
             return;
         }
         if (in_array('_elementor_version', $post_meta_keys)) {
-            self::lpagery_handle_elementor($sourcePostId, $targetPostId, $params);
+            self::lpagery_handle_elementor($targetPostId);
         }
         if (in_array('brizy', $post_meta_keys)) {
             self::lpagery_handle_brizy($sourcePostId, $targetPostId, $params);
@@ -27,16 +27,12 @@ class LPageryPagebuilderHandler
     }
 
     /**
-     * @param $source_post_id
      * @param $target_post_id
      *
      * @return void
      */
-    private static function lpagery_handle_elementor($source_post_id, $target_post_id, $params)
+    private static function lpagery_handle_elementor($target_post_id)
     {
-
-        $elementor_css_path = WP_CONTENT_DIR . "/uploads/elementor/css/";
-        $source_path = $elementor_css_path . "post-" . $source_post_id . ".css";
         if (class_exists("Elementor\Plugin")) {
             $documents_manager = ElementorPlugin::instance()->documents;
             $document = $documents_manager->get($target_post_id);

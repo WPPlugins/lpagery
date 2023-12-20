@@ -3,6 +3,10 @@ jQuery(function ($) {
     let lpagery_create_update_mode = "create"
     let update_data_mode = "existing";
     $("#lpagery_form_invalid").hide();
+    $('#lpagery_publish_date-section').hide();
+    let now = new Date(),
+        minDate = now.toISOString().substring(0, 16);
+    $('#lpagery_publish_date').prop('min', minDate);
     jQuery.validator.setDefaults({
         success: "valid"
     });
@@ -143,7 +147,7 @@ jQuery(function ($) {
                         mode: getMode(),
                         select: this.attr("id"),
                         term: params.term,
-                        post_id : $('#lpagery_template_path').val()
+                        post_id: $('#lpagery_template_path').val()
                     };
 
                 },
@@ -386,13 +390,20 @@ jQuery(function ($) {
                     }
                     if (element.attr("name") == "lpagery_dashboard_process_select") {
                         error.insertAfter("#lpagery_process_error")
-
+                    }
+                    if (element.attr("name") == "publish_date") {
+                        error.insertAfter("#lpagery_publish_date_error")
                     }
                 },
                 rules: {
                     lpagery_dashboard_process_select: {
                         required: function (element) {
                             return !!$("#lpagery_mode_switch").is(':checked');
+                        }
+                    },
+                    publish_date: {
+                        required: function (element) {
+                            return $('#lpagery_post_status').val() === "future"
                         }
                     },
 
@@ -501,6 +512,15 @@ jQuery(function ($) {
         $('#lpagery_slug_disabled').show();
         $('#lpagery_slug_preview').hide();
     }
+
+    $('#lpagery_post_status').on('change', function () {
+        if ($('#lpagery_post_status').val() === "future") {
+            $('#lpagery_publish_date-section').show();
+        } else {
+            $('#lpagery_publish_date-section').hide();
+        }
+        console.log($('#lpagery_post_status').val());
+    })
 
     $('.lpagery-create-update-tabs > a').on("click", function (e) {
         let element = $(this)[0];
@@ -763,7 +783,6 @@ jQuery(function ($) {
 
     function getMode() {
         let mode = jQuery(".lpagery-create-update-tabs").find(".active")[0].id === "lpagery_anchor_update" ? "update" : "create";
-        console.log(mode)
         return mode;
     }
 
@@ -786,6 +805,7 @@ jQuery(function ($) {
         // if all rules pass, the CSV is considered valid
         return true;
     }
+
     $.lpagery_save_pending_grid_data = function (grid) {
         let insert_row = grid.find('.jsgrid-insert-row')
         let insert_value = insert_row.find(':input:text').val();

@@ -248,7 +248,7 @@
     align-items: center;
     transition: border-color .2s ease, box-shadow .2s ease;
     margin-top: 5px;
-    width: 300px;
+    width: 450px;
     height: 48px;
 }
 
@@ -264,6 +264,7 @@
 
 .lpagery-container .tt-search-box-input-container {
     margin: 35px 0 15px 0;
+    width: 430px;
 }
 
 .lpagery-container #lpagery_csv_template {

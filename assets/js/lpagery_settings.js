@@ -41,7 +41,6 @@ jQuery(function ($) {
             "data": settings_payload,
             "success": function (response) {
                 var parsed = JSON.parse(response);
-                console.log(parsed);
                 $('#lpagery_author_settings').val(parsed.author_id).change()
                 $('#lpagery_spintax-enabled').prop('checked', JSON.parse(parsed.spintax))
                 $('#lpagery_image-processing-enabled').prop('checked', JSON.parse(parsed.image_processing))

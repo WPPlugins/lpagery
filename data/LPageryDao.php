@@ -449,6 +449,44 @@ class LPageryDao
         $wpdb->delete($table_name_process_post, array("lpagery_process_id" => $process_id, "post_id" => $post_id));
     }
 
+    public static function lpagery_find_post_by_name_equal($search_term, $post_type) {
+        global $wpdb;
+        $search_term = esc_sql($search_term);
+        $search_term = strtolower($search_term);
+        $prepare = $wpdb->prepare(
+            "select p.id as id, p.post_title as post_title
+                from $wpdb->posts p where lower(post_name) = %s and post_type = %s and post_status in ('publish', 'draft', 'private')
+            order by post_date
+            limit 1;", $search_term, $post_type
+        );
+
+        $results = $wpdb->get_results($prepare);
+        if(empty($results)) {
+            return null;
+        }
+        return (array) $results[0];
+    }
+    public static function lpagery_find_post_by_id($id) {
+        $post_type = get_post_type($id);
+        global $wpdb;
+        $id = intval($id);
+
+        $prepare = $wpdb->prepare(
+            "select p.id as id, p.post_title as post_title
+              from $wpdb->posts p
+              where p.id = %s
+                and p.post_type = %s
+                and p.post_status in ('private', 'draft', 'publish')", $id, $post_type);
+
+        $results = $wpdb->get_results($prepare);
+        if(empty($results)) {
+            return null;
+        }
+
+        return (array) $results[0];
+    }
+
+
     public static function lpagery_is_post_template_with_created_posts($post_id) {
         global $wpdb;
         $table_name_process = $wpdb->prefix . 'lpagery_process';

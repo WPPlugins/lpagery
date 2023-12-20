@@ -24,7 +24,7 @@ class LPageryPageCreator
         if ( isset( $json_data["lpagery_id"] ) ) {
             $lpagery_id = $json_data["lpagery_id"];
         }
-        list( $parentId, $categories, $tags, $slug, $status ) = LPageryUtils::lpagery_extract_post_settings( $post_settings );
+        list( $parent_id_from_dashboard, $categories, $tags, $slug, $status ) = LPageryUtils::lpagery_extract_post_settings( $post_settings );
         $params = LPageryInputParamProvider::lpagery_provide_input_params( $json_data, $process_id, $source_post->ID );
         $replaced = LPagerySubstitutionHandler::lpagery_substitute( $params, $source_post->post_content );
         $replaced_filtered = LPagerySubstitutionHandler::lpagery_substitute( $params, $source_post->post_content_filtered );
@@ -35,6 +35,8 @@ class LPageryPageCreator
         if ( $status == "-1" ) {
             $status = $source_post->post_status;
         }
+        $parent_post = LPageryDao::lpagery_find_post_by_id( $parent_id_from_dashboard );
+        $publish_datetime = null;
         $new_post = [
             'post_content'          => $replaced,
             'post_content_filtered' => $replaced_filtered,
@@ -45,10 +47,12 @@ class LPageryPageCreator
             'ping_status'           => $source_post->ping_status,
             'post_password'         => $source_post->post_password,
             'post_name'             => ( $replaced_slug != null ? $replaced_slug : null ),
-            'post_parent'           => ( $parentId != null ? $parentId : null ),
+            'post_parent'           => ( $parent_post != null ? $parent_post["id"] : null ),
             'post_mime_type'        => $source_post->post_mime_type,
             'post_status'           => $status,
             'post_author'           => $author_id,
+            'post_date'             => $publish_datetime,
+            'post_date_gmt'         => ( $publish_datetime != null ? get_gmt_from_date( $publish_datetime ) : null ),
         ];
         $post_id = wp_insert_post( $new_post );
         LPageryMetaDataHandler::lpagery_copy_post_meta_info(

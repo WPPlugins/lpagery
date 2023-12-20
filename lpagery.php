@@ -4,12 +4,10 @@
 Plugin Name: LPagery
 Plugin URI: https://lpagery.io/
 Description: Create hundreds or even thousands of landingpages for local businesses, services etc.
-Version: 1.2.18
+Version: 1.3.0
 Author: LPagery
 License: GPLv2 or later
 */
-require_once plugin_dir_path( __FILE__ ) . '/data/LPageryDao.php';
-require_once plugin_dir_path( __FILE__ ) . '/io/Mapper.php';
 // Create a helper function for easy SDK access.
 if ( !defined( 'ABSPATH' ) ) {
     exit;
@@ -18,6 +16,8 @@ if ( !defined( 'ABSPATH' ) ) {
 if ( function_exists( 'lpagery_fs' ) ) {
     lpagery_fs()->set_basename( false, __FILE__ );
 } else {
+    require_once plugin_dir_path( __FILE__ ) . '/data/LPageryDao.php';
+    require_once plugin_dir_path( __FILE__ ) . '/io/Mapper.php';
     // DO NOT REMOVE THIS IF, IT IS ESSENTIAL FOR THE `function_exists` CALL ABOVE TO PROPERLY WORK.
     
     if ( !function_exists( 'lpagery_fs' ) ) {

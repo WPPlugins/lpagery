@@ -4,7 +4,7 @@ Tags: page generator, bulk page, programmatic seo, local seo, bulk post creator
 Requires at least: 5.0.2
 Tested up to: 6.4.1
 Requires PHP: 7.2
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,7 @@ Boost your SEA campaigns and local SEO with local specific landing pages that fi
 * Yoast SEO Plugin
 * RankMath SEO
 * All In One SEO
+* SEOPress
 
 
 
@@ -59,6 +60,7 @@ LPagery Pro offers the tools necessary for the full automatization for the creat
 * Radius Feature (unlimited)
 * Unlimited placeholders
 * Bulk Update the Generated Pages
+* Assign Parent Page, Status, Categories, Tags, and Author from Sheet
 * Custom URI Editor
 * CSV Upload
 * Google Sheet Sync
@@ -126,6 +128,10 @@ If you own a business with your customers in a local area (e.g. Stores, Handyman
 Absolutely not! We designed LPagery to be easy to use. And if you encounter any issues feel free to contact us and we will help you with your problem!
 
 == Changelog ==
+
+= 1.3.1 - 2023-12-22 =
+* Fix: Add PHP 7.x support
+
 = 1.3.0 - 2023-12-20 =
 * Feat: Add importing post attributes from sheet
 * Feat: Allow to set post publish date

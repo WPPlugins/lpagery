@@ -591,7 +591,7 @@ jQuery(function ($) {
                             return {
                                 "name": "lpagery_categories",
                                 "title": "Categories",
-                                "width" : "200px",
+                                "width": "200px",
                                 itemTemplate: function (value, item, test) {
 
                                     if (process_id < 0) {
@@ -673,13 +673,28 @@ jQuery(function ($) {
                                 itemTemplate: function (value, item, test) {
                                     if (value) {
                                         const utcDate = new Date(value);
-                                        if(utcDate ) {
+                                        if (utcDate) {
                                             return utcDate.toLocaleString();
                                         }
                                     }
                                     return "Invalid Input"
                                 }
                             }
+                        }
+                    }
+                    if (headerValue === "lpagery_fifu_url") {
+                        return {
+                            "name": "lpagery_fifu_url",
+                            "title": "Featured Image Url",
+                            itemTemplate: function (value, item, test) {
+                                return $('<img alt="Featured Image" width="42" height="42" src="' + value + '">')
+                            }
+                        }
+                    }
+                    if (headerValue === "lpagery_fifu_alt") {
+                        return {
+                            "name": "lpagery_fifu_alt",
+                            "title": "Featured Image Alt"
                         }
                     }
                     if (headerValue === "lpagery_id") {

@@ -6,6 +6,7 @@ require_once plugin_dir_path( __FILE__ ) . 'PagebuilderHandler.php';
 require_once plugin_dir_path( __FILE__ ) . 'SeoPluginHandler.php';
 require_once plugin_dir_path( __FILE__ ) . 'InputParamProvider.php';
 require_once plugin_dir_path( __FILE__ ) . 'WpmlHandler.php';
+require_once plugin_dir_path( __FILE__ ) . 'FifuHandler.php';
 require_once plugin_dir_path( __FILE__ ) . '../data/LPageryDao.php';
 require_once plugin_dir_path( __FILE__ ) . '../utils/Utils.php';
 class LPageryPageCreator
@@ -71,6 +72,7 @@ class LPageryPageCreator
             $post_id
         );
         LPageryWpmlHandler::lpagery_handle_wpml( $source_post->ID, $post_id );
+        LPageryFifuHandler::lpagery_handle_fifu( $post_id, $params["raw_data"] );
         return "created";
     }
 

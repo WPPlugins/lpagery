@@ -4,7 +4,7 @@ Tags: page generator, bulk page, programmatic seo, local seo, bulk post creator
 Requires at least: 5.0.2
 Tested up to: 6.4.1
 Requires PHP: 7.2
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -128,6 +128,10 @@ If you own a business with your customers in a local area (e.g. Stores, Handyman
 Absolutely not! We designed LPagery to be easy to use. And if you encounter any issues feel free to contact us and we will help you with your problem!
 
 == Changelog ==
+
+= 1.3.3 - 2023-12-230 =
+* Fix: fix fifu caching issues
+
 
 = 1.3.2 - 2023-12-230 =
 * Feat: Add fifu support

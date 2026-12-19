@@ -1,0 +1,41 @@
+<?php return array(
+    'root' => array(
+        'name' => 'niklas/lpagery',
+        'pretty_version' => '2.3.6',
+        'version' => '2.3.6.0',
+        'reference' => null,
+        'type' => 'project',
+        'install_path' => __DIR__ . '/../../',
+        'aliases' => array(),
+        'dev' => false,
+    ),
+    'versions' => array(
+        'niklas/lpagery' => array(
+            'pretty_version' => '2.3.6',
+            'version' => '2.3.6.0',
+            'reference' => null,
+            'type' => 'project',
+            'install_path' => __DIR__ . '/../../',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'shuchkin/simplexlsxgen' => array(
+            'pretty_version' => '1.5.11',
+            'version' => '1.5.11.0',
+            'reference' => '0b0ea4a3f18ad6388ba5c015b58783edfcabf27c',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../shuchkin/simplexlsxgen',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+        'stechstudio/backoff' => array(
+            'pretty_version' => '1.6',
+            'version' => '1.6.0.0',
+            'reference' => 'baab60fdce9dc8ab63a17b28e636b991785ab027',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../stechstudio/backoff',
+            'aliases' => array(),
+            'dev_requirement' => false,
+        ),
+    ),
+);
